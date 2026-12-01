@@ -4,13 +4,9 @@ License-clean, code-drawn device frames for iPhone, iPad, Mac, Android, browsers
 
 **[Try it in your browser](https://aryanpatil5.github.io/openbezels/).** Nothing is uploaded.
 
-<!-- Demo GIF. To record it:
-     1. Open https://aryanpatil5.github.io/openbezels/ in a 1280 x 800 window and start a screen recording.
-     2. Drop a raw iPhone screenshot on the stage.
-     3. Click the next arrow through five or six frames.
-     4. Type a headline, click "All store sizes", and open the zip.
-     5. Keep it under 15 seconds, convert it to a GIF under 5 MB, and save it as docs/demo.gif.
-     Then replace this comment with: ![Dropping a screenshot, cycling devices and exporting store sizes](docs/demo.gif) -->
+![Dropping a screenshot, cycling devices and exporting store sizes](https://raw.githubusercontent.com/AryanPatil5/openbezels/main/docs/demo.gif)
+
+<!-- To record it again: npx tsx scripts/record-demo.ts -->
 
 ## Quick start
 
@@ -144,7 +140,7 @@ The images are uploaded as an artifact. [Every input](action.yml).
 Lets a coding agent handle "frame my screenshots for the App Store and Play Store":
 
 ```bash
-npx skills add <owner>/openbezels
+npx skills add AryanPatil5/openbezels
 ```
 
 ## Devices
