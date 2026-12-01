@@ -13,6 +13,7 @@ export interface FrameOptions extends GenericOptions {
   background?: string;
   padding?: number;
   shadow?: boolean;
+  style?: "device" | "frameless";
   /** Force the device on its side, or upright. Follows the screenshot when left out. */
   landscape?: boolean;
 }
@@ -27,11 +28,12 @@ export interface Framed {
 const defaultCompositor = new Compositor();
 
 export async function frameDetailed(options: FrameOptions, compositor = defaultCompositor): Promise<Framed> {
-  const { input, device: name, finish, background, padding, shadow, landscape, radius, cutout } = options;
+  const { input, device: name, finish, background, padding, shadow, landscape, style, radius, cutout, url } = options;
   const { width, height } = await imageSize(input);
   const generic = {
     ...(radius !== undefined && { radius }),
     ...(cutout !== undefined && { cutout }),
+    ...(url !== undefined && { url }),
   };
   const detection = name ? fitDevice(name, width, height, generic) : detectDevice(width, height, generic);
   if (landscape !== undefined && width !== height && landscape !== width > height)
@@ -46,6 +48,8 @@ export async function frameDetailed(options: FrameOptions, compositor = defaultC
     ...(background !== undefined && { background }),
     ...(padding !== undefined && { padding }),
     ...(shadow !== undefined && { shadow }),
+    ...(style !== undefined && { style }),
+    ...(style === "frameless" && radius !== undefined && { radius }),
   };
   return { png: await compositor.composite(input, detection.device, render), detection, shot: { width, height } };
 }

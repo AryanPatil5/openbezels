@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Chrome } from "./window.js";
 import { corners } from "./render/squircle.js";
 
 /**
@@ -130,7 +131,8 @@ export const deviceSchema = z
       fail(["cutout"], "cutout does not fit on the screen");
   });
 
-export type Device = z.infer<typeof deviceSchema>;
+/** `chrome` only appears on window frames, which are built in code. */
+export type Device = z.infer<typeof deviceSchema> & { chrome?: Chrome };
 export type Finish = z.infer<typeof finishSchema>;
 export type Cutout = z.infer<typeof cutoutSchema>;
 export type Button = z.infer<typeof buttonSchema>;

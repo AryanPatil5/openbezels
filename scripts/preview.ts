@@ -23,6 +23,7 @@ for (const device of listDevices()) {
       f.id,
       frame({ input: shot, device: device.id, finish: f.id, padding: 80 }),
     ]),
+    ["frameless", frame({ input: shot, device: device.id, style: "frameless", background: "#e4e8f2" })],
     ["shadow", frame({ input: shot, device: device.id, shadow: true, background: "gradient" })],
     ...(canTurn(device) ? [["turned", frame({ input: turned, device: device.id, padding: 80 })] as [string, Promise<Buffer>]] : []),
   ];
@@ -43,6 +44,16 @@ for (const device of listDevices()) {
 }
 
 if (!only) {
+  const cells: Buffer[] = [];
+  rows.push(cells);
+  for (const [id, w, h] of [["generic-phone", 1080, 2400], ["generic-tablet", 1600, 2560], ["generic-laptop", 2880, 1800], ["generic-desktop", 3840, 2160], ["generic-browser", 2880, 1600], ["generic-window", 2880, 1600]] as const) {
+    if (id === "generic-browser") rows.push(cells.splice(0));
+    for (const finish of id === "generic-browser" || id === "generic-window" ? ["light", "dark"] : ["black", "silver"]) {
+      const image = await frame({ input: png(sampleScreen(w, h)), device: id, finish, url: "openbezels.dev", padding: 80 });
+      writeFileSync(`previews/${id}-${finish}.png`, image);
+      cells.push(await sharp(image).resize({ ...CELL, fit: "contain", background: "#f5f5f7" }).flatten({ background: "#f5f5f7" }).png().toBuffer());
+    }
+  }
   const columns = Math.max(...rows.map((r) => r.length));
   await sharp({
     create: { width: columns * CELL.width, height: rows.length * CELL.height, channels: 3, background: "#f5f5f7" },

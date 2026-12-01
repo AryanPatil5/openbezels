@@ -1,5 +1,6 @@
 import { Resvg } from "@resvg/resvg-js";
 import sharp from "sharp";
+import { FONTS } from "./fonts.js";
 import type { Device } from "../schema.js";
 import { layout, renderSvg, type RenderOptions } from "../render/svg.js";
 import { squirclePath } from "../render/squircle.js";
@@ -7,7 +8,7 @@ import { squirclePath } from "../render/squircle.js";
 type Raw = { data: Buffer; width: number; height: number };
 
 const rasterize = (svg: string): Raw => {
-  const image = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
+  const image = new Resvg(svg, { font: FONTS }).render();
   return { data: image.pixels, width: image.width, height: image.height };
 };
 

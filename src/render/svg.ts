@@ -1,16 +1,22 @@
 import type { Button, Cutout, Device, Finish } from "../schema.js";
 import { backgroundSvg, parseBackground } from "./background.js";
+import { chromeSvg } from "../window.js";
 import { corners, fmt, insetRadius, squirclePath, type Corners } from "./squircle.js";
 
 export interface RenderOptions {
   /** Finish id. Defaults to the first finish in the spec. */
   finish?: string;
+  /** `frameless` drops the body and keeps the rounded screen. */
+  style?: "device" | "frameless";
+  /** Corner radius of a frameless screen. Defaults to the device's own. */
+  radius?: number;
   /** Screenshot URL or data URI. Leave out to get an empty, see-through screen. */
   src?: string;
   /** See `parseBackground`. Transparent by default. */
   background?: string;
   /** Space around the device in screen px. Defaults to 0, or 10% of the body with a background. */
   padding?: number;
+  /** Soft drop shadow. On by default for frameless. */
   shadow?: boolean;
   /** Turn the device a quarter turn counter-clockwise. `src` stays upright. */
   landscape?: boolean;
@@ -54,6 +60,26 @@ function mixStops(stops: Finish["edgeGradient"], t: number): string {
   return `#${mixed.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** The device as drawn: itself, or just its screen when frameless. */
+function styled(device: Device, options: RenderOptions): Device {
+  if (options.style !== "frameless") return device;
+  const { width, height } = device.screen;
+  // Uneven corners, as on a laptop or a foldable, look cut off without the body.
+  const radius = options.radius ?? Math.max(...corners(device.screenCornerRadius));
+  const { stand: _s, chrome: _c, ...rest } = device;
+  return {
+    ...rest,
+    body: { width, height, cornerRadius: radius },
+    screenInset: { top: 0, right: 0, bottom: 0, left: 0 },
+    screenCornerRadius: radius,
+    rim: 0,
+    cutout: { type: "none" },
+    buttons: [],
+  };
+}
+
+const wantsShadow = (options: RenderOptions) => options.shadow ?? options.style === "frameless";
+
 /** Room needed around the body, with the device upright. */
 function margins(device: Device, options: RenderOptions) {
   const { body, stand } = device;
@@ -62,7 +88,7 @@ function margins(device: Device, options: RenderOptions) {
   const wanted =
     options.padding ?? (parseBackground(options.background) ? 0.1 * Math.min(body.width, body.height) : 0);
   if (!(wanted >= 0)) throw new Error(`Padding can't be ${wanted}`);
-  const pad = Math.round(Math.max(wanted, options.shadow ? shadowSpec(device).reach : 0));
+  const pad = Math.round(Math.max(wanted, wantsShadow(options) ? shadowSpec(device).reach : 0));
   const side = stand ? Math.max(0, Math.ceil((stand.width - body.width) / 2)) : 0;
   return {
     top: pad + proud("top"),
@@ -80,7 +106,8 @@ function shadowSpec(device: Device) {
 }
 
 /** Where everything lands on the final canvas. */
-export function layout(device: Device, options: RenderOptions = {}): FrameLayout {
+export function layout(spec: Device, options: RenderOptions = {}): FrameLayout {
+  const device = styled(spec, options);
   const { landscape = false } = options;
   const m = margins(device, options);
   const { body, screen, screenInset: inset } = device;
@@ -179,10 +206,14 @@ function standShape(device: Device, finish: Finish, fill: string): string {
 }
 
 /** Spec in, SVG out. No Node or DOM APIs. */
-export function renderSvg(device: Device, options: RenderOptions = {}): string {
-  const { src, shadow = false, landscape = false, idPrefix = `ob-${device.id}` } = options;
+export function renderSvg(spec: Device, options: RenderOptions = {}): string {
+  const device = styled(spec, options);
+  const { src, landscape = false, idPrefix = `ob-${device.id}` } = options;
+  const shadow = wantsShadow(options);
+  // Bodies have a black border for the screenshot's edge to sit on. Others don't.
+  const solid = options.style !== "frameless" && !device.chrome;
   const finish = getFinish(device, options.finish);
-  const box = layout(device, options);
+  const box = layout(spec, options);
   const { body, screen, screenInset: inset, rim, cornerSmoothing: smooth } = device;
   const ref = (name: string) => `${escapeXml(idPrefix)}-${name}`;
 
@@ -222,6 +253,7 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
   const standFill = device.stand
     ? `<linearGradient id="${ref("stand")}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${fmt(body.height)}" y2="${fmt(body.height + device.stand.height)}"><stop offset="0" stop-color="${mixStops(finish.edgeGradient, 0.2)}"/><stop offset=".25" stop-color="${finish.bodyColor}"/><stop offset="1" stop-color="${mixStops(finish.edgeGradient, 0.12)}"/></linearGradient>`
     : "";
+  const chrome = device.chrome && chromeSvg(device, finish, hole, ref("chrome"));
   const background = parseBackground(options.background);
   const bg = background && backgroundSvg(background, box.width, box.height, ref("bg"));
   const under = options.part !== "over";
@@ -229,7 +261,8 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
   // The screenshot and the border share an antialiased edge. Black behind both
   // keeps the canvas from showing through it.
   const backing =
-    src !== undefined || options.part === "under"
+    (src !== undefined || options.part === "under")
+      && solid
       ? `<path d="${squirclePath(inset.left - 2, inset.top - 2, screen.width + 4, screen.height + 4, insetRadius(screenRadius, -2), smooth, screenRadius)}" fill="#000"/>`
       : "";
 
@@ -245,6 +278,7 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
     `<defs>`,
     under && bg ? bg.defs : "",
     over ? standFill : "",
+    over && chrome ? chrome.defs : "",
     src === undefined ? "" : `<clipPath id="${ref("screen")}"><path d="${screenPath}"/></clipPath>`,
     shadow
       ? `<filter id="${ref("shadow")}" filterUnits="userSpaceOnUse" x="${fmt(-sh.reach)}" y="${fmt(-sh.reach)}" width="${fmt(body.width + 2 * sh.reach)}" height="${fmt(body.height + 2 * sh.reach)}"><feGaussianBlur stdDeviation="${fmt(sh.blur)}"/></filter>`
@@ -264,8 +298,9 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
     src === undefined
       ? ""
       : `<g transform="translate(${fmt(inset.left)} ${fmt(inset.top)})"><g clip-path="url(#${ref("screen")})">${image}</g></g>`,
-    over ? rings : "",
-    over ? `<path d="${ring(rim)}${hole}" fill="${device.bezelColor}" fill-rule="evenodd"/>` : "",
+    over && chrome ? chrome.shapes : "",
+    over && solid ? rings : "",
+    over && solid ? `<path d="${ring(rim)}${hole}" fill="${device.bezelColor}" fill-rule="evenodd"/>` : "",
     over ? flush.map((b) => flushButton(b, body, rim)).join("") : "",
     device.cutout.type === "none" || !over
       ? ""

@@ -5,7 +5,7 @@ import { Resvg } from "@resvg/resvg-js";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sampleScreen } from "../scripts/sample-screen.js";
-import { getDevice } from "../src/detect.js";
+import { detectDevice, getDevice } from "../src/detect.js";
 import { genericDevice } from "../src/generic.js";
 import { planJobs, runJobs } from "../src/node/batch.js";
 import { frame, frameDetailed } from "../src/node/frame.js";
@@ -123,6 +123,59 @@ describe("generic frames", () => {
       expect(box.screen.y + h).toBeLessThanOrEqual(box.height);
     }
   });
+});
+
+describe("frameless", () => {
+  const input = shot(1206, 2622);
+  it("is the screen alone, with a shadow and no cutout", async () => {
+    const out = await frame({ input, device: device.id, style: "frameless" });
+    const { screen, body, width } = layout(device, { style: "frameless" });
+    expect(body).toMatchObject({ width: 1206, height: 2622 });
+    expect(width).toBeGreaterThan(1206);
+    // Where the island would be.
+    expect(await at(out, screen.x + 603, screen.y + 90)).toEqual(await at(input, 603, 90));
+    expect((await at(out, screen.x + 603, screen.y + 2622 + 20))[3]).toBeGreaterThan(20);
+  });
+  it("can go without the shadow, at exactly the screenshot's size", async () => {
+    const out = await frame({ input, device: device.id, style: "frameless", shadow: false });
+    expect(await sharp(out).metadata()).toMatchObject({ width: 1206, height: 2622 });
+    expect((await at(out, 2, 2))[3]).toBe(0);
+  });
+  it("takes a radius, and evens out uneven corners", () => {
+    expect(layout(device, { style: "frameless", radius: 40 }).screen.cornerRadius).toEqual([40, 40, 40, 40]);
+    expect(layout(getDevice("iphone-duo-outer")!, { style: "frameless" }).screen.cornerRadius).toEqual([177, 177, 177, 177]);
+    expect(layout(getDevice("macbook-air-13")!, { style: "frameless" }).screen.cornerRadius).toEqual([20, 20, 20, 20]);
+  });
+});
+
+describe("window frames", () => {
+  it.each(["generic-browser", "generic-window"] as const)("%s adds a bar above an untouched screenshot", async (id) => {
+    const input = shot(1440, 900);
+    const out = await frame({ input, device: id });
+    const meta = await sharp(out).metadata();
+    expect(meta.width).toBe(1440);
+    expect(await at(out, 700, meta.height! - 900 + 450)).toEqual(await at(input, 700, 450));
+    for (const [x, y] of [[0, 0], [1439, 0], [0, meta.height! - 1], [1439, meta.height! - 1]] as const) expect((await at(out, x, y))[3]).toBe(0);
+  });
+  it("writes the URL, escaped and clipped", () => {
+    const svg = renderSvg(genericDevice("generic-browser", 1440, 900, { url: `<b>&"${"x".repeat(500)}` }));
+    expect(svg).toContain("&lt;b&gt;&amp;&quot;xxx");
+    expect(svg).toContain("…</text>");
+    expect(svg.length).toBeLessThan(8000);
+  });
+  it("draws the URL in the bundled font", async () => {
+    const draw = (url?: string) => frame({ input: shot(1440, 900), device: "generic-browser", ...(url && { url }) });
+    const [a, b] = [await pixels(await draw()), await pixels(await draw("openbezels.dev"))];
+    let changed = 0;
+    for (let i = 0; i < a.data.length; i++) if (Math.abs(a.data[i]! - b.data[i]!) > 40) changed++;
+    expect(changed).toBeGreaterThan(500);
+  });
+  it("draws no text without a URL", () => expect(renderSvg(genericDevice("generic-window", 800, 600))).not.toContain("<text"));
+  it.each([[200, 120], [390, 844], [5120, 1440]])("fits %i x %i", (w, h) => {
+    const svg = renderSvg(genericDevice("generic-browser", w, h, { url: "example.com" }));
+    expect(svg).not.toMatch(/NaN|Infinity|undefined|="-/);
+  });
+  it("is never picked automatically", () => expect(detectDevice(2880, 1600).device.chrome).toBeUndefined());
 });
 
 describe("parseBackground", () => {

@@ -34,7 +34,8 @@
   },
   "files": [
     "dist",
-    "specs"
+    "specs",
+    "fonts"
   ],
   "exports": {
     "./cli": "./dist/cli.js"

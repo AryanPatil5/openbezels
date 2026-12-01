@@ -1,12 +1,17 @@
 import type { Cutout, Device, Finish } from "./schema.js";
+import { isWindowId, WINDOW_IDS, windowDevice, type WindowId } from "./window.js";
 
-export const GENERIC_IDS = ["generic-phone", "generic-tablet", "generic-laptop", "generic-desktop"] as const;
-export type GenericId = (typeof GENERIC_IDS)[number];
+const HARDWARE_IDS = ["generic-phone", "generic-tablet", "generic-laptop", "generic-desktop"] as const;
+type HardwareId = (typeof HARDWARE_IDS)[number];
+export type GenericId = HardwareId | WindowId;
+export const GENERIC_IDS: readonly GenericId[] = [...HARDWARE_IDS, ...WINDOW_IDS];
 
 export interface GenericOptions {
   /** Screen corner radius in px. */
   radius?: number;
   cutout?: Cutout["type"];
+  /** Text in the address field of `generic-browser`. */
+  url?: string;
 }
 
 export const isGenericId = (id: string): id is GenericId => (GENERIC_IDS as readonly string[]).includes(id);
@@ -23,7 +28,7 @@ const FINISHES = [
   finish("silver", "Silver", "#d9dadc", ["#8f9195", "#c9cacd", "#f1f1f2", "#dcdddf", "#86888c"]),
 ];
 
-const NAMES: Record<GenericId, string> = {
+const NAMES: Record<HardwareId, string> = {
   "generic-phone": "Generic phone",
   "generic-tablet": "Generic tablet",
   "generic-laptop": "Generic laptop",
@@ -45,6 +50,7 @@ function cutoutFor(type: Cutout["type"], short: number): Cutout {
 
 /** A frame for any screen size. Pass the screenshot's own width and height. */
 export function genericDevice(id: GenericId, width: number, height: number, options: GenericOptions = {}): Device {
+  if (isWindowId(id)) return windowDevice(id, width, height, options);
   const turned = genericTurns(id) && width > height;
   const screen = turned ? { width: height, height: width } : { width, height };
   const short = Math.min(width, height);
@@ -103,7 +109,7 @@ export function genericDevice(id: GenericId, width: number, height: number, opti
 }
 
 /** The generic frame that suits a screen of this shape best. */
-export function closestGeneric(width: number, height: number): GenericId {
+export function closestGeneric(width: number, height: number): HardwareId {
   const ratio = width / height;
   if (ratio < 1 / 1.7) return "generic-phone";
   if (ratio < 1.45) return "generic-tablet";

@@ -45,6 +45,8 @@ interface FrameFlags {
   background?: string;
   padding?: number;
   shadow?: boolean;
+  style?: "device" | "frameless";
+  url?: string;
   landscape?: boolean;
   radius?: number;
   cutout?: Cutout["type"];
@@ -64,12 +66,17 @@ program
   .option("-o, --out <path>", "output file or folder")
   .option("-b, --background <value>", 'hex color, "#hex,#hex" gradient, gradient or transparent')
   .option("-p, --padding <px>", "space around the device", nonNegative)
-  .option("--shadow", "add a soft drop shadow")
+  .addOption(
+    new Option("-s, --style <style>", "draw the device, or only its rounded screen").choices(["device", "frameless"]),
+  )
+  .option("--shadow", "add a soft drop shadow (frameless has one already)")
+  .option("--no-shadow", "leave the shadow out")
   .option("--landscape", "require landscape screenshots")
-  .option("--radius <px>", "screen corner radius of a generic frame", nonNegative)
+  .option("--radius <px>", "corner radius of a generic or frameless screen", nonNegative)
   .addOption(
     new Option("--cutout <type>", "cutout of a generic frame").choices(["none", "island", "punch-hole", "notch"]),
   )
+  .option("--url <text>", "text in the address field of generic-browser")
   .action(async (input: string, flags: FrameFlags) => {
     const { out, landscape, ...rest } = flags;
     const name = flags.device;
