@@ -92,7 +92,7 @@ function Gallery({ heading, except }: { heading: string; except?: string }) {
   const list = everything.filter((d) => d.id !== except);
   // Four large tiles and one or two double ones make whole rows at every width.
   const large = new Set([0, 9, 14, 19]);
-  const doubles = 36 - list.length - 12;
+  const doubles = (12 - ((list.length + 12) % 12)) % 12;
   const tile = (d: Device, i: number) => (
     <li key={d.id} className={`tone${i % 3}${large.has(i) ? " large" : i >= list.length - doubles ? " double" : ""}`} data-rise style={{ transitionDelay: `${(i % 4) * 70}ms` }}>
       <a href={`${BASE}${d.id}/`}>

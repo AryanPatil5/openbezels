@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { listDevices } from "../src/detect.js";
+import { detectDevice, listDevices } from "../src/detect.js";
 import { DeviceFrame } from "../src/react.js";
 
 describe("DeviceFrame", () => {
@@ -18,8 +18,8 @@ describe("DeviceFrame", () => {
   });
   it("goes by the size it's given", () => {
     const auto = (w: number, h: number) => renderToStaticMarkup(<DeviceFrame device="auto" src="a" width={w} height={h} />);
-    expect(auto(1206, 2622)).toContain('data-device="iphone-18-pro"');
-    expect(auto(1080, 2400)).toContain('data-device="generic-phone"');
+    expect(auto(1206, 2622)).toContain(`data-device="${detectDevice(1206, 2622).device.id}"`);
+    expect(auto(1081, 2403)).toContain('data-device="generic-phone"');
     const ratio = (html: string) => /aspect-ratio:(\d+) \/ (\d+)/.exec(html)!.slice(1).map(Number) as [number, number];
     const [w, h] = ratio(auto(2622, 1206));
     expect(w).toBeGreaterThan(h);

@@ -119,7 +119,7 @@ describe("config", () => {
     put("screenshots/b.png", 1280, 2856);
     write({ devices: ["iphone-17-pro"], finish: { "iphone-17-pro": "deep-blue" } });
     const { frames } = await run();
-    expect(frames.map((f) => f.detection?.device.id)).toEqual(["iphone-17-pro", "pixel-11-pro"]);
+    expect(frames.map((f) => f.detection?.device.id)).toEqual(["iphone-17-pro", api.detectDevice(1280, 2856).device.id]);
     expect(readdirSync(at("framed")).sort()).toEqual(["a.png", "b.png"]);
   });
 

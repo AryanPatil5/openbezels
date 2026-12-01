@@ -1,0 +1,35 @@
+name: New device
+description: Ask for a device, or say you're adding one
+title: "Device: "
+labels: [device]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Device
+      placeholder: Example Phone 2
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Maker's spec page
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Numbers from that page
+      description: Screen resolution, pixel density, body size in mm and finish names.
+  - type: textarea
+    id: hard
+    attributes:
+      label: Sources for corner radius or cutout size
+      description: Rarely published. Leave empty if you don't know any. Please don't attach official bezels or design files.
+  - type: checkboxes
+    id: mine
+    attributes:
+      label: Adding it
+      options:
+        - label: I'm adding this one myself

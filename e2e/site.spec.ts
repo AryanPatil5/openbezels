@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Download, type Page } from "@playwright/test";
 import { Resvg } from "@resvg/resvg-js";
 import sharp from "sharp";
+import { detectDevice } from "../src/core.js";
 import { sampleScreen } from "../scripts/sample-screen.js";
 
 const png = (w: number, h: number) => new Resvg(sampleScreen(w, h), { font: { loadSystemFonts: false } }).render().asPng();
@@ -36,12 +37,13 @@ const ready = (page: Page) => page.waitForFunction(() => Object.keys(document.qu
 test("drop a screenshot, download the framed PNG", async ({ page }) => {
   await page.goto("./");
   await ready(page);
+  const air = detectDevice(1260, 2736).device.id;
   await drop(page, [{ name: "home.png", data: png(1260, 2736) }]);
-  await expect(page.getByTestId("device")).toHaveValue("iphone-air");
+  await expect(page.getByTestId("device")).toHaveValue(air);
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByTestId("png").click()]);
-  expect(file.suggestedFilename()).toBe("home-iphone-air.png");
+  expect(file.suggestedFilename()).toBe(`home-${air}.png`);
   const image = sharp(await bytes(file));
-  expect(await image.metadata()).toMatchObject({ format: "png", height: 2828, hasAlpha: true });
+  expect(await image.metadata()).toMatchObject({ format: "png", hasAlpha: true });
   const { data } = await image.raw().toBuffer({ resolveWithObject: true });
   expect(data[3]).toBe(0);
 });

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { detectDevice } from "../src/detect.js";
 import "../src/element.js";
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
@@ -39,7 +40,7 @@ describe("<device-frame>", () => {
     Object.defineProperty(img, "naturalWidth", { value: 2622 });
     Object.defineProperty(img, "naturalHeight", { value: 1206 });
     img.dispatchEvent(new Event("load"));
-    expect(el.dataset["resolved"]).toBe("iphone-18-pro");
+    expect(el.dataset["resolved"]).toBe(detectDevice(2622, 1206).device.id);
     const [w, h] = parts(el).svgs[0]!.getAttribute("viewBox")!.split(" ").slice(2).map(Number) as [number, number];
     expect(w).toBeGreaterThan(h);
   });

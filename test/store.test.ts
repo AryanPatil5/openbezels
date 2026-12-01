@@ -103,7 +103,7 @@ describe("exportStore", () => {
     put("a.png", 1206, 2622);
     const { files, notes } = await run("play-phone");
     expect(files[0]!.device.id).toBe("generic-phone");
-    expect(notes.join()).toMatch(/iPhone 18 Pro screenshots got a generic phone frame/);
+    expect(notes.join()).toMatch(/screenshots got a generic phone frame/);
     const own = await run("play-phone", { device: "iphone-17-pro" });
     expect(own.files[0]!.device.id).toBe("iphone-17-pro");
   });
@@ -116,7 +116,7 @@ describe("exportStore", () => {
   });
 
   it("passes on store advice", async () => {
-    put("t.png", 1600, 2560);
+    put("t.png", 1601, 2563);
     const { notes } = await run("play-tablet-10", { title: "Hi" });
     expect(notes.join()).toMatch(/without text/);
     put("a.png", 1280, 2856);

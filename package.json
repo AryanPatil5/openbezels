@@ -18,7 +18,8 @@
     "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build",
     "lint": "oxlint --deny-warnings src scripts test e2e site/src site/scripts",
     "check:specs": "tsx scripts/check-specs.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "new-device": "tsx scripts/new-device.ts"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

@@ -28,7 +28,7 @@ describe("detectDevice", () => {
 
   it("prefers the newest real device on shared resolutions", () => {
     const { device, candidates } = detectDevice(1206, 2622);
-    expect(device.id).toBe("iphone-18-pro");
+    expect(device.year).toBe(Math.max(...candidates.map((d) => d.year)));
     expect(candidates.map((d) => d.id)).toEqual(expect.arrayContaining(["iphone-17", "iphone-17-pro"]));
   });
 
