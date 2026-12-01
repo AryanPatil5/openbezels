@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>openbezels in plain HTML</title>
+    <script type="module" src="https://unpkg.com/openbezels/dist/device-frame.js"></script>
+    <style>
+      body { font-family: system-ui, sans-serif; display: flex; gap: 2rem; padding: 2rem; flex-wrap: wrap; }
+      device-frame { max-width: 280px; }
+    </style>
+  </head>
+  <body>
+    <device-frame device="iphone-17-pro" finish="silver" src="shot.png" alt="The app's home screen"></device-frame>
+    <device-frame device="auto" src="shot.png" alt="The app's home screen" shadow></device-frame>
+    <device-frame style="frameless" src="shot.png" alt="The app's home screen"></device-frame>
+  </body>
+</html>

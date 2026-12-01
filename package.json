@@ -11,7 +11,7 @@
   "scripts": {
     "gen": "tsx scripts/gen-devices.ts",
     "check:gen": "tsx scripts/gen-devices.ts --check",
-    "build": "rm -rf dist && pnpm check:gen && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && pnpm check:gen && tsc -p tsconfig.build.json && esbuild src/element.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/device-frame.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "preview": "tsx scripts/preview.ts",
@@ -25,6 +25,12 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
@@ -47,6 +53,15 @@
       "types": "./dist/core.d.ts",
       "default": "./dist/core.js"
     },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "default": "./dist/element.js"
+    },
+    "./device-frame.js": "./dist/device-frame.js",
     "./cli": "./dist/cli.js",
     "./config.schema.json": "./schema/config.json",
     "./package.json": "./package.json"
@@ -54,6 +69,16 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": [
-    "./dist/cli.js"
-  ]
+    "./dist/cli.js",
+    "./dist/element.js",
+    "./dist/device-frame.js"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
 }
