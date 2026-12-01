@@ -1,7 +1,7 @@
 {
   "name": "openbezels",
   "version": "0.1.0",
-  "description": "License-clean, code-drawn device frames for iPhone, iPad, Mac, Android, browsers and windows. SVG, React and a one-line CLI.",
+  "description": "License-clean, code-drawn device frames for iPhone, iPad, Mac, Android, browsers and windows, with upload-ready App Store and Play Store sizes. SVG, React and a one-line CLI.",
   "license": "MIT",
   "author": "Aryan Patil",
   "type": "module",
@@ -9,17 +9,18 @@
     "node": ">=20"
   },
   "scripts": {
-    "gen": "tsx scripts/gen-devices.ts",
-    "check:gen": "tsx scripts/gen-devices.ts --check",
+    "gen": "tsx scripts/gen-devices.ts && tsx scripts/gen-readme.ts",
+    "check:gen": "tsx scripts/gen-devices.ts --check && tsx scripts/gen-readme.ts --check",
     "build": "rm -rf dist && pnpm check:gen && tsc -p tsconfig.build.json && esbuild src/element.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/device-frame.js",
     "typecheck": "tsc --noEmit && tsc --noEmit -p site",
     "test": "vitest run",
     "preview": "tsx scripts/preview.ts",
-    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build",
+    "prepublishOnly": "pnpm check:specs && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "lint": "oxlint --deny-warnings src scripts test e2e site/src site/scripts",
     "check:specs": "tsx scripts/check-specs.ts",
     "test:e2e": "playwright test",
-    "new-device": "tsx scripts/new-device.ts"
+    "new-device": "tsx scripts/new-device.ts",
+    "bench": "pnpm build && tsx scripts/bench.ts"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
@@ -87,5 +88,29 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.23.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AryanPatil5/openbezels.git"
+  },
+  "homepage": "https://aryanpatil5.github.io/openbezels/",
+  "bugs": "https://github.com/AryanPatil5/openbezels/issues",
+  "keywords": [
+    "device-frame",
+    "bezel",
+    "mockup",
+    "screenshot",
+    "app-store",
+    "google-play",
+    "frameit",
+    "iphone",
+    "android",
+    "svg",
+    "react",
+    "web-component",
+    "cli"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
