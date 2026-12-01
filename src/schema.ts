@@ -9,6 +9,8 @@ import { z } from "zod";
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i, "expected a #rrggbb color");
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "expected kebab-case");
 const px = z.number().nonnegative();
+/** Whole pixels, so the screenshot lands on the pixel grid. */
+const ipx = z.number().int().nonnegative();
 const size = z.number().positive();
 
 export const cutoutSchema = z.discriminatedUnion("type", [
@@ -27,7 +29,14 @@ export const buttonSchema = z.strictObject({
   offset: px,
   length: size,
   /** How far the button stands proud of the body. 0 draws it flush. */
-  protrusion: px,
+  protrusion: ipx,
+});
+
+/** Drawn below the body and centered on it. */
+export const standSchema = z.strictObject({
+  type: z.enum(["laptop", "desktop"]),
+  width: ipx,
+  height: ipx,
 });
 
 export const gradientStopSchema = z.strictObject({
@@ -51,12 +60,12 @@ export const deviceSchema = z
     $schema: z.string().optional(),
     id,
     displayName: z.string().min(1),
-    platform: z.enum(["ios", "ipados", "macos", "watchos", "android"]),
+    platform: z.enum(["ios", "ipados", "macos", "watchos", "android", "generic"]),
     year: z.number().int().min(2007).max(2100),
     screen: z.strictObject({ width: z.number().int().positive(), height: z.number().int().positive() }),
     body: z.strictObject({ width: size, height: size, cornerRadius: px }),
     /** Distance from the body edge to the screen. */
-    screenInset: z.strictObject({ top: px, right: px, bottom: px, left: px }),
+    screenInset: z.strictObject({ top: ipx, right: ipx, bottom: ipx, left: ipx }),
     screenCornerRadius: px,
     /** Width of the visible metal edge. The rest of the inset is black border. */
     rim: px,
@@ -65,6 +74,7 @@ export const deviceSchema = z
     bezelColor: hex,
     cutout: cutoutSchema,
     buttons: z.array(buttonSchema),
+    stand: standSchema.optional(),
     finishes: z.array(finishSchema).min(1),
     aliases: z.array(id),
     sources: z.array(z.url()).min(1),
@@ -84,6 +94,7 @@ export const deviceSchema = z
       fail(["screenInset"], "left + screen.width + right must equal body.width");
     if (!near(top + d.screen.height + bottom, d.body.height))
       fail(["screenInset"], "top + screen.height + bottom must equal body.height");
+    if (d.platform === "generic") fail(["platform"], "generic frames are built in code, not from specs");
     if (d.rim > Math.min(top, right, bottom, left)) fail(["rim"], "rim is wider than the screen inset");
     if (d.verified !== (d.unverified.length === 0))
       fail(["verified"], "verified must be true exactly when unverified is empty");

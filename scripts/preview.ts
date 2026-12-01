@@ -15,7 +15,7 @@ for (const file of readdirSync("specs/devices").filter((f) => f.endsWith(".json"
     `data:image/png;base64,${new Resvg(sampleScreen(w, h), { font: { loadSystemFonts: false } }).render().asPng().toString("base64")}`;
   const { width, height } = device.screen;
   const write = (name: string, svg: string) => {
-    writeFileSync(`previews/${name}.png`, new Resvg(svg).render().asPng());
+    writeFileSync(`previews/${name}.png`, new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng());
     console.log(`previews/${name}.png`);
   };
   for (const finish of device.finishes)

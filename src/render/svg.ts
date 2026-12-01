@@ -1,4 +1,5 @@
 import type { Button, Cutout, Device, Finish } from "../schema.js";
+import { backgroundSvg, parseBackground } from "./background.js";
 import { fmt, insetRadius, squirclePath } from "./squircle.js";
 
 export interface RenderOptions {
@@ -6,13 +7,17 @@ export interface RenderOptions {
   finish?: string;
   /** Screenshot URL or data URI. Leave out to get an empty, see-through screen. */
   src?: string;
-  /** Transparent space around the device, in screen px. */
+  /** See `parseBackground`. Transparent by default. */
+  background?: string;
+  /** Space around the device in screen px. Defaults to 0, or 10% of the body with a background. */
   padding?: number;
   shadow?: boolean;
   /** Turn the device a quarter turn counter-clockwise. `src` stays upright. */
   landscape?: boolean;
   /** Prefix for element ids, so several frames can share one document. */
   idPrefix?: string;
+  /** Draw only what sits behind or in front of the screenshot. */
+  part?: "under" | "over";
 }
 
 export interface FrameLayout {
@@ -49,17 +54,21 @@ function mixStops(stops: Finish["edgeGradient"], t: number): string {
   return `#${mixed.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Room the side buttons and shadow need around the body. */
-function margins(device: Device, padding: number, shadow: boolean) {
+/** Room needed around the body, with the device upright. */
+function margins(device: Device, options: RenderOptions) {
+  const { body, stand } = device;
   const proud = (side: Button["side"]) =>
     Math.max(0, ...device.buttons.filter((b) => b.side === side).map((b) => b.protrusion));
-  const reach = shadow ? shadowSpec(device).reach : 0;
-  const pad = Math.max(padding, reach);
+  const wanted =
+    options.padding ?? (parseBackground(options.background) ? 0.1 * Math.min(body.width, body.height) : 0);
+  if (!(wanted >= 0)) throw new Error(`Padding can't be ${wanted}`);
+  const pad = Math.round(Math.max(wanted, options.shadow ? shadowSpec(device).reach : 0));
+  const side = stand ? Math.max(0, Math.ceil((stand.width - body.width) / 2)) : 0;
   return {
     top: pad + proud("top"),
-    right: pad + proud("right"),
-    bottom: pad + proud("bottom"),
-    left: pad + proud("left"),
+    right: pad + Math.max(side, proud("right")),
+    bottom: pad + (stand?.height ?? proud("bottom")),
+    left: pad + Math.max(side, proud("left")),
   };
 }
 
@@ -72,8 +81,8 @@ function shadowSpec(device: Device) {
 
 /** Where everything lands on the final canvas. */
 export function layout(device: Device, options: RenderOptions = {}): FrameLayout {
-  const { padding = 0, shadow = false, landscape = false } = options;
-  const m = margins(device, padding, shadow);
+  const { landscape = false } = options;
+  const m = margins(device, options);
   const { body, screen, screenInset: inset } = device;
   if (!landscape) {
     return {
@@ -142,6 +151,32 @@ function cutoutShape(c: Cutout, screen: Device["screen"]): string {
   }
 }
 
+/** Flat stand or keyboard base. Its top edge tucks under the body. */
+function standShape(device: Device, finish: Finish, fill: string): string {
+  const { stand, body } = device;
+  if (!stand) return "";
+  const cx = body.width / 2;
+  const top = body.height;
+  const dark = finish.edgeGradient[0]!.color;
+  if (stand.type === "laptop") {
+    const { width: w, height: h } = stand;
+    const r = h * 0.75;
+    const lip = { w: w * 0.13, h: h * 0.34 };
+    return (
+      `<path d="M${fmt(cx - w / 2)} ${fmt(top)}h${fmt(w)}v${fmt(h - r)}a${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(-r)} ${fmt(r)}h${fmt(2 * r - w)}a${fmt(r)} ${fmt(r)} 0 0 1 ${fmt(-r)} ${fmt(-r)}z" fill="${fill}"/>` +
+      `<path d="M${fmt(cx - lip.w / 2)} ${fmt(top)}h${fmt(lip.w)}a${fmt(lip.h)} ${fmt(lip.h)} 0 0 1 ${fmt(-lip.h)} ${fmt(lip.h)}h${fmt(2 * lip.h - lip.w)}a${fmt(lip.h)} ${fmt(lip.h)} 0 0 1 ${fmt(-lip.h)} ${fmt(-lip.h)}z" fill="${dark}" fill-opacity=".55"/>`
+    );
+  }
+  const { width: w, height: h } = stand;
+  const foot = h * 0.09;
+  const neck = w * 0.62;
+  return (
+    `<rect x="${fmt(cx - neck / 2)}" y="${fmt(top - device.rim)}" width="${fmt(neck)}" height="${fmt(h - foot / 2 + device.rim)}" fill="${fill}"/>` +
+    `<rect x="${fmt(cx - w / 2)}" y="${fmt(top + h - foot)}" width="${fmt(w)}" height="${fmt(foot)}" rx="${fmt(foot * 0.45)}" fill="${fill}"/>` +
+    `<rect x="${fmt(cx - w / 2)}" y="${fmt(top + h - foot * 0.3)}" width="${fmt(w)}" height="${fmt(foot * 0.3)}" rx="${fmt(foot * 0.15)}" fill="${dark}" fill-opacity=".5"/>`
+  );
+}
+
 /** Spec in, SVG out. No Node or DOM APIs. */
 export function renderSvg(device: Device, options: RenderOptions = {}): string {
   const { src, shadow = false, landscape = false, idPrefix = `ob-${device.id}` } = options;
@@ -150,7 +185,7 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
   const { body, screen, screenInset: inset, rim, cornerSmoothing: smooth } = device;
   const ref = (name: string) => `${escapeXml(idPrefix)}-${name}`;
 
-  const m = margins(device, options.padding ?? 0, shadow);
+  const m = margins(device, options);
   const place = landscape
     ? `translate(${fmt(m.top)} ${fmt(m.right + body.width)}) rotate(-90)`
     : `translate(${fmt(m.left)} ${fmt(m.top)})`;
@@ -182,6 +217,21 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
   const proud = device.buttons.filter((b) => b.protrusion > 0);
   const flush = device.buttons.filter((b) => b.protrusion === 0);
 
+  // With a stand the metal is lit from above, so its light runs top to bottom.
+  const standFill = device.stand
+    ? `<linearGradient id="${ref("stand")}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${fmt(body.height)}" y2="${fmt(body.height + device.stand.height)}"><stop offset="0" stop-color="${mixStops(finish.edgeGradient, 0.2)}"/><stop offset=".25" stop-color="${finish.bodyColor}"/><stop offset="1" stop-color="${mixStops(finish.edgeGradient, 0.12)}"/></linearGradient>`
+    : "";
+  const background = parseBackground(options.background);
+  const bg = background && backgroundSvg(background, box.width, box.height, ref("bg"));
+  const under = options.part !== "over";
+  const over = options.part !== "under";
+  // The screenshot and the border share an antialiased edge. Black behind both
+  // keeps the canvas from showing through it.
+  const backing =
+    src !== undefined || options.part === "under"
+      ? `<path d="${squirclePath(inset.left - 2, inset.top - 2, screen.width + 4, screen.height + 4, screenRadius + 2, smooth, screenRadius || 2)}" fill="#000"/>`
+      : "";
+
   const image =
     src === undefined
       ? ""
@@ -192,26 +242,31 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${box.width}" height="${box.height}" viewBox="0 0 ${box.width} ${box.height}">`,
     `<defs>`,
-    `<clipPath id="${ref("screen")}"><path d="${screenPath}"/></clipPath>`,
+    under && bg ? bg.defs : "",
+    over ? standFill : "",
+    src === undefined ? "" : `<clipPath id="${ref("screen")}"><path d="${screenPath}"/></clipPath>`,
     shadow
-      ? `<filter id="${ref("shadow")}" filterUnits="userSpaceOnUse" x="${fmt(-box.width)}" y="${fmt(-box.height)}" width="${fmt(box.width * 3)}" height="${fmt(box.height * 3)}"><feGaussianBlur stdDeviation="${fmt(sh.blur)}"/></filter>`
+      ? `<filter id="${ref("shadow")}" filterUnits="userSpaceOnUse" x="${fmt(-sh.reach)}" y="${fmt(-sh.reach)}" width="${fmt(body.width + 2 * sh.reach)}" height="${fmt(body.height + 2 * sh.reach)}"><feGaussianBlur stdDeviation="${fmt(sh.blur)}"/></filter>`
       : "",
     `</defs>`,
-    shadow
+    under && bg ? bg.rect : "",
+    shadow && under
       ? `<g transform="translate(0 ${fmt(sh.dy)})"><g transform="${place}"><path d="${bodyPath}" fill="#000" fill-opacity=".3" filter="url(#${ref("shadow")})"/></g></g>`
       : "",
     `<g transform="${place}">`,
-    proud.length
+    under ? backing : "",
+    over ? standShape(device, finish, `url(#${ref("stand")})`) : "",
+    proud.length && over
       ? `<g fill="${finish.edgeGradient[0]!.color}">${proud.map((b) => buttonShape(b, body, rim)).join("")}</g>`
       : "",
     // Screen first, frame over it: the frame's inner edge hides the image edge.
     src === undefined
       ? ""
-      : `<g transform="translate(${fmt(inset.left)} ${fmt(inset.top)})"><g clip-path="url(#${ref("screen")})"><path d="${screenPath}" fill="#000"/>${image}</g></g>`,
-    rings,
-    `<path d="${ring(rim)}${hole}" fill="${device.bezelColor}" fill-rule="evenodd"/>`,
-    flush.map((b) => flushButton(b, body, rim)).join(""),
-    device.cutout.type === "none"
+      : `<g transform="translate(${fmt(inset.left)} ${fmt(inset.top)})"><g clip-path="url(#${ref("screen")})">${image}</g></g>`,
+    over ? rings : "",
+    over ? `<path d="${ring(rim)}${hole}" fill="${device.bezelColor}" fill-rule="evenodd"/>` : "",
+    over ? flush.map((b) => flushButton(b, body, rim)).join("") : "",
+    device.cutout.type === "none" || !over
       ? ""
       : `<g transform="translate(${fmt(inset.left)} ${fmt(inset.top)})">${cutoutShape(device.cutout, screen)}</g>`,
     `</g>`,
