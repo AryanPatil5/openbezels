@@ -257,7 +257,7 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
     under ? backing : "",
     over ? standShape(device, finish, `url(#${ref("stand")})`) : "",
     proud.length && over
-      ? `<g fill="${finish.edgeGradient[0]!.color}">${proud.map((b) => buttonShape(b, body, rim)).join("")}</g>`
+      ? `<g fill="${mixStops(finish.edgeGradient, 0.1)}">${proud.map((b) => buttonShape(b, body, rim)).join("")}</g>`
       : "",
     // Screen first, frame over it: the frame's inner edge hides the image edge.
     src === undefined

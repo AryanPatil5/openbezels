@@ -1,0 +1,110 @@
+{
+  "id": "pixel-10-pro",
+  "displayName": "Pixel 10 Pro",
+  "platform": "android",
+  "year": 2025,
+  "screen": { "width": 1280, "height": 2856 },
+  "body": { "width": 1402, "height": 2978, "cornerRadius": 218 },
+  "screenInset": { "top": 61, "right": 61, "bottom": 61, "left": 61 },
+  "screenCornerRadius": 157,
+  "rim": 26,
+  "cornerSmoothing": 0.4,
+  "bezelColor": "#050506",
+  "cutout": { "type": "punch-hole", "diameter": 98, "top": 53 },
+  "buttons": [
+    { "side": "right", "offset": 700, "length": 214, "protrusion": 8 },
+    { "side": "right", "offset": 1030, "length": 470, "protrusion": 8 }
+  ],
+  "finishes": [
+    {
+      "id": "obsidian",
+      "label": "Obsidian",
+      "bodyColor": "#27282b",
+      "edgeGradient": [
+        { "at": 0, "color": "#0b0b0d" },
+        { "at": 0.14, "color": "#27282b" },
+        { "at": 0.4, "color": "#6d6f75" },
+        { "at": 0.75, "color": "#35363a" },
+        { "at": 1, "color": "#08080a" }
+      ]
+    },
+    {
+      "id": "porcelain",
+      "label": "Porcelain",
+      "bodyColor": "#dedbd4",
+      "edgeGradient": [
+        { "at": 0, "color": "#8d8a84" },
+        { "at": 0.14, "color": "#c6c3bc" },
+        { "at": 0.4, "color": "#faf8f4" },
+        { "at": 0.75, "color": "#dbd8d1" },
+        { "at": 1, "color": "#7f7c76" }
+      ]
+    },
+    {
+      "id": "moonstone",
+      "label": "Moonstone",
+      "bodyColor": "#667180",
+      "edgeGradient": [
+        { "at": 0, "color": "#343c48" },
+        { "at": 0.14, "color": "#566170" },
+        { "at": 0.4, "color": "#a3afbe" },
+        { "at": 0.75, "color": "#6a7685" },
+        { "at": 1, "color": "#2c333e" }
+      ]
+    },
+    {
+      "id": "jade",
+      "label": "Jade",
+      "bodyColor": "#d8ceab",
+      "edgeGradient": [
+        { "at": 0, "color": "#8d825a" },
+        { "at": 0.14, "color": "#beb389" },
+        { "at": 0.4, "color": "#f6efd6" },
+        { "at": 0.75, "color": "#d6cba6" },
+        { "at": 1, "color": "#7d734e" }
+      ]
+    }
+  ],
+  "aliases": [
+    "pixel10pro",
+    "google-pixel-10-pro"
+  ],
+  "sources": [
+    "https://store.google.com/my/product/pixel_10_pro_specs?hl=en-GB",
+    "https://store.google.com/us/product/pixel_10_pro_specs?hl=en-US",
+    "https://android.googlesource.com/device/google/caimito/+/refs/heads/main/caiman/overlay/frameworks/base/core/res/res/values/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": false,
+  "unverified": [
+    {
+      "field": "body.cornerRadius",
+      "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
+    },
+    {
+      "field": "screenCornerRadius",
+      "note": "157 px from AOSP's device configuration for Pixel 9 Pro, which has the same 1280 x 2856 panel at 495 ppi. Not confirmed for Pixel 10 Pro."
+    },
+    {
+      "field": "screenInset",
+      "note": "Totals are derived from Google's body size (72 x 152.8 mm) and panel size at 495 ppi, rounded to whole pixels. An even split per axis is assumed."
+    },
+    {
+      "field": "rim",
+      "note": "Not published. The split between metal edge and black border was chosen by eye."
+    },
+    { "field": "cornerSmoothing", "note": "Not published. Chosen by eye." },
+    {
+      "field": "cutout",
+      "note": "98 px hole centered 102 px down, from AOSP's device configuration for Pixel 9 Pro. Not confirmed for Pixel 10 Pro."
+    },
+    {
+      "field": "buttons",
+      "note": "That it has power and volume buttons is documented. Side, offsets and lengths are not in the sources and were chosen by eye."
+    },
+    {
+      "field": "finishes.colors",
+      "note": "Finish names are from Google. The hex values are original approximations."
+    }
+  ]
+}

@@ -105,7 +105,9 @@ export const deviceSchema = z
     });
     d.buttons.forEach((b, i) => {
       const span = b.side === "left" || b.side === "right" ? d.body.height : d.body.width;
-      if (b.offset + b.length > span) fail(["buttons", i], "button runs past the body");
+      const r = d.body.cornerRadius;
+      if (b.offset < r || b.offset + b.length > span - r)
+        fail(["buttons", i], "button runs into a corner or past the body");
     });
     const c = d.cutout;
     const cutoutBox =

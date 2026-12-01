@@ -1,26 +1,56 @@
-/** Render every device and finish to previews/ with an original sample screen. */
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+/** Render every device and finish to previews/, plus a contact sheet. */
+import { mkdirSync, writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
-import { parseDevice } from "../src/schema.js";
-import { renderSvg } from "../src/render/svg.js";
+import sharp from "sharp";
+import { listDevices } from "../src/detect.js";
+import { frame } from "../src/node/frame.js";
 import { sampleScreen } from "./sample-screen.js";
 
 const only = process.argv[2];
 mkdirSync("previews", { recursive: true });
+const png = (svg: string) => new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng();
 
-for (const file of readdirSync("specs/devices").filter((f) => f.endsWith(".json"))) {
-  const device = parseDevice(JSON.parse(readFileSync(`specs/devices/${file}`, "utf8")), file);
+const CELL = { width: 720, height: 1000 };
+const rows: Buffer[][] = [];
+
+for (const device of listDevices()) {
   if (only && device.id !== only) continue;
-  const shot = (w: number, h: number) =>
-    `data:image/png;base64,${new Resvg(sampleScreen(w, h), { font: { loadSystemFonts: false } }).render().asPng().toString("base64")}`;
   const { width, height } = device.screen;
-  const write = (name: string, svg: string) => {
-    writeFileSync(`previews/${name}.png`, new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng());
-    console.log(`previews/${name}.png`);
-  };
-  for (const finish of device.finishes)
-    write(`${device.id}-${finish.id}`, renderSvg(device, { finish: finish.id, src: shot(width, height), padding: 80 }));
-  write(`${device.id}-shadow`, renderSvg(device, { src: shot(width, height), shadow: true }));
-  write(`${device.id}-landscape`, renderSvg(device, { src: shot(height, width), padding: 80, landscape: true }));
-  write(`${device.id}-empty`, renderSvg(device));
+  const shot = png(sampleScreen(width, height));
+  const turned = png(sampleScreen(height, width));
+  const variants: [string, Promise<Buffer>][] = [
+    ...device.finishes.map((f): [string, Promise<Buffer>] => [
+      f.id,
+      frame({ input: shot, device: device.id, finish: f.id, padding: 80 }),
+    ]),
+    ["shadow", frame({ input: shot, device: device.id, shadow: true, background: "gradient" })],
+    ["landscape", frame({ input: turned, device: device.id, padding: 80 })],
+  ];
+  const cells: Buffer[] = [];
+  rows.push(cells);
+  for (const [name, pending] of variants) {
+    const image = await pending;
+    writeFileSync(`previews/${device.id}-${name}.png`, image);
+    console.log(`previews/${device.id}-${name}.png`);
+    cells.push(
+      await sharp(image)
+        .resize({ ...CELL, fit: "contain", background: "#f5f5f7" })
+        .flatten({ background: "#f5f5f7" })
+        .png()
+        .toBuffer(),
+    );
+  }
+}
+
+if (!only) {
+  const columns = Math.max(...rows.map((r) => r.length));
+  await sharp({
+    create: { width: columns * CELL.width, height: rows.length * CELL.height, channels: 3, background: "#f5f5f7" },
+  })
+    .composite(
+      rows.flatMap((cells, y) => cells.map((input, x) => ({ input, left: x * CELL.width, top: y * CELL.height }))),
+    )
+    .png()
+    .toFile("previews/contact-sheet.png");
+  console.log("previews/contact-sheet.png");
 }
