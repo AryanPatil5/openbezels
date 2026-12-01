@@ -1,0 +1,9 @@
+node_modules/
+dist/
+previews/*
+!previews/.gitkeep
+.DS_Store
+*.log
+coverage/
+test-results/
+playwright-report/
