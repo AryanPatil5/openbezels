@@ -5,6 +5,8 @@ import { GENERIC_IDS, genericDevice, isGenericId } from "./generic.js";
 import { parseBackground } from "./render/background.js";
 import { getFinish } from "./render/svg.js";
 import type { Cutout } from "./schema.js";
+import { exportStore } from "./node/store.js";
+import { listStoreTargets } from "./store/targets.js";
 import { planJobs, runJobs, type Outcome } from "./node/batch.js";
 import { VERSION } from "./version.js";
 
@@ -47,9 +49,47 @@ interface FrameFlags {
   shadow?: boolean;
   style?: "device" | "frameless";
   url?: string;
+  store?: string;
+  title?: string;
+  titleFont?: string;
+  titleColor?: string;
+  titleSize?: number;
   landscape?: boolean;
   radius?: number;
   cutout?: Cutout["type"];
+}
+
+async function runStore(input: string, flags: FrameFlags, started: number): Promise<void> {
+  const { out = "store", store, title, titleFont, titleColor, titleSize, landscape: _l, ...rest } = flags;
+  const { files, errors, notes } = await exportStore({
+    ...rest,
+    input,
+    out,
+    store: store!,
+    ...(title !== undefined && {
+      title: {
+        text: title.replaceAll("\\n", "\n"),
+        ...(titleFont !== undefined && { font: titleFont }),
+        ...(titleColor !== undefined && { color: titleColor }),
+        ...(titleSize !== undefined && { size: titleSize }),
+      },
+    }),
+  });
+  for (const note of notes) console.log(note);
+  const folders = new Map<string, { count: number }>();
+  for (const f of files) {
+    const entry = folders.get(f.target.folder) ?? { count: 0 };
+    entry.count++;
+    folders.set(f.target.folder, entry);
+  }
+  for (const [folder, { count }] of folders) console.log(`  ${out}/${folder}: ${count}`);
+  for (const e of errors) console.error(`${e.input}${e.target ? ` → ${e.target.folder}` : ""}: ${e.error.message}`);
+  const seconds = ((performance.now() - started) / 1000).toFixed(1);
+  const shots = new Set(files.map((f) => f.input)).size;
+  const tail = errors.length ? ` ${errors.length} failed.` : "";
+  if (files.length)
+    console.log(`Framed ${shots} screenshot${shots === 1 ? "" : "s"} → ${folders.size} store size${folders.size === 1 ? "" : "s"} in ${seconds}s.${tail}`);
+  if (errors.length) process.exitCode = 1;
 }
 
 const program = new Command("openbezels")
@@ -76,6 +116,11 @@ program
   .addOption(
     new Option("--cutout <type>", "cutout of a generic frame").choices(["none", "island", "punch-hole", "notch"]),
   )
+  .option("--store <targets>", "make upload-ready store images: all, appstore, play, or target ids")
+  .option("--title <text>", "headline above the device on store images")
+  .option("--title-font <font>", "font file or installed family (default: Inter)")
+  .option("--title-color <hex>", "headline color (default: whichever reads best)")
+  .option("--title-size <px>", "largest headline size", nonNegative)
   .option("--url <text>", "text in the address field of generic-browser")
   .action(async (input: string, flags: FrameFlags) => {
     const { out, landscape, ...rest } = flags;
@@ -88,6 +133,9 @@ program
     if (device) getFinish(device, flags.finish);
 
     const started = performance.now();
+    if (flags.store !== undefined) return runStore(input, flags, started);
+    for (const flag of ["title", "titleFont", "titleColor", "titleSize"] as const)
+      if (flags[flag] !== undefined) throw new Error("Titles are for store images. Add --store, such as --store all.");
     const jobs = await planJobs(input, out);
     const outcomes = await runJobs(jobs, { ...rest, ...(landscape && { landscape: true }) });
     const seconds = ((performance.now() - started) / 1000).toFixed(1);
@@ -124,6 +172,23 @@ program
     console.log(table([["DEVICE", "NAME", "SCREEN", "VERIFIED", "FINISHES"], ...rows, ...generics]));
     if (devices.some((d) => !d.verified))
       console.log(`\n"partly" means some measurements are not published. Each spec lists which.`);
+  });
+
+program
+  .command("stores")
+  .description("list store targets and their sizes")
+  .option("--json", "print as JSON")
+  .action((flags: { json?: boolean }) => {
+    const targets = listStoreTargets();
+    if (flags.json) return console.log(JSON.stringify(targets, null, 2));
+    const rows = targets.map((t) => [
+      t.id,
+      t.label,
+      t.level,
+      t.sizes.map((s) => `${s.width}x${s.height}`).join(", ").replace(/^(.{70}[^,]*),.*$/, "$1, …"),
+    ]);
+    console.log(table([["TARGET", "STORE NAME", "NEEDED", "SIZES"], ...rows]));
+    console.log(`\nThe first size of each orientation is exported. "all" makes every required and recommended one.`);
   });
 
 program.parseAsync().catch((e: unknown) => {

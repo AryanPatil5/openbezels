@@ -1,0 +1,35 @@
+{
+  "id": "appstore-ipad-9.7",
+  "store": "appstore",
+  "folder": "appstore/ipad-9.7",
+  "label": "iPad 9.7\" display",
+  "level": "optional",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "tablet"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 1536, "height": 2048 },
+    { "width": 2048, "height": 1536 },
+    { "width": 1536, "height": 2008 },
+    { "width": 2048, "height": 1496 },
+    { "width": 768, "height": 1024 },
+    { "width": 1024, "height": 768 },
+    { "width": 768, "height": 1004 },
+    { "width": 1024, "height": 748 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

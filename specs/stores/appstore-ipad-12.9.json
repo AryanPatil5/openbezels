@@ -1,0 +1,29 @@
+{
+  "id": "appstore-ipad-12.9",
+  "store": "appstore",
+  "folder": "appstore/ipad-12.9",
+  "label": "iPad 12.9\" display (2nd generation)",
+  "level": "optional",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "tablet"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 2048, "height": 2732 },
+    { "width": 2732, "height": 2048 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

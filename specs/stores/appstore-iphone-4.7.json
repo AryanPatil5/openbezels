@@ -1,0 +1,29 @@
+{
+  "id": "appstore-iphone-4.7",
+  "store": "appstore",
+  "folder": "appstore/iphone-4.7",
+  "label": "iPhone with Home Button (medium display)",
+  "level": "optional",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "phone"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 750, "height": 1334 },
+    { "width": 1334, "height": 750 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

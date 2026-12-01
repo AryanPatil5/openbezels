@@ -1,0 +1,29 @@
+{
+  "id": "appstore-ipad-10.5",
+  "store": "appstore",
+  "folder": "appstore/ipad-10.5",
+  "label": "iPad 10.5\" display",
+  "level": "optional",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "tablet"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 1668, "height": 2224 },
+    { "width": 2224, "height": 1668 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

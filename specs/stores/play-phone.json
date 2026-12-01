@@ -1,0 +1,40 @@
+{
+  "id": "play-phone",
+  "store": "play",
+  "folder": "play/phone",
+  "label": "Phone",
+  "level": "required",
+  "note": "Between 2 and 8 screenshots.",
+  "platforms": [
+    "android"
+  ],
+  "forms": [
+    "phone"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 1080, "height": 1920 },
+    { "width": 1920, "height": 1080 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 8,
+  "maxBytes": 8000000,
+  "rules": {
+    "minSide": 320,
+    "maxSide": 3840,
+    "aspects": [
+      "9:16",
+      "16:9"
+    ]
+  },
+  "sources": [
+    "https://support.google.com/googleplay/android-developer/answer/9866151"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true,
+  "chosenSize": true
+}

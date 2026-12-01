@@ -1,0 +1,30 @@
+{
+  "id": "appstore-iphone-duo-outer",
+  "store": "appstore",
+  "folder": "appstore/iphone-duo-outer",
+  "label": "iPhone Duo (outer display)",
+  "level": "recommended",
+  "note": "Required from April 2027 for apps built with the iOS 27.1 SDK or later.",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "foldable-outer"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 1398, "height": 2034 },
+    { "width": 2034, "height": 1398 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

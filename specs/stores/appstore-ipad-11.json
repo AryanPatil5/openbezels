@@ -1,0 +1,37 @@
+{
+  "id": "appstore-ipad-11",
+  "store": "appstore",
+  "folder": "appstore/ipad-11",
+  "label": "iPad 11\" display",
+  "level": "optional",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "tablet"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 1668, "height": 2420 },
+    { "width": 2420, "height": 1668 },
+    { "width": 1668, "height": 2388 },
+    { "width": 2388, "height": 1668 },
+    { "width": 1640, "height": 2360 },
+    { "width": 2360, "height": 1640 },
+    { "width": 1512, "height": 2316 },
+    { "width": 2316, "height": 1512 },
+    { "width": 1488, "height": 2266 },
+    { "width": 2266, "height": 1488 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

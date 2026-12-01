@@ -1,0 +1,34 @@
+{
+  "id": "appstore-watch",
+  "store": "appstore",
+  "folder": "appstore/watch",
+  "label": "Apple Watch",
+  "level": "required",
+  "note": "Required for Apple Watch apps. Use the same size in every localization.",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "watch"
+  ],
+  "style": "fill",
+  "sizes": [
+    { "width": 416, "height": 496 },
+    { "width": 422, "height": 514 },
+    { "width": 410, "height": 502 },
+    { "width": 396, "height": 484 },
+    { "width": 368, "height": 448 },
+    { "width": 312, "height": 390 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

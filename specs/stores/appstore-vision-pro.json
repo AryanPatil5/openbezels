@@ -1,0 +1,29 @@
+{
+  "id": "appstore-vision-pro",
+  "store": "appstore",
+  "folder": "appstore/vision-pro",
+  "label": "Apple Vision Pro",
+  "level": "required",
+  "note": "Required for Apple Vision Pro apps. Never picked automatically.",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "vision"
+  ],
+  "style": "fill",
+  "sizes": [
+    { "width": 3840, "height": 2160 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

@@ -64,24 +64,28 @@ function checked(job: Job): Job {
   return job;
 }
 
+/** Run `work` over every item, several at a time. */
+export async function pool<T>(items: readonly T[], work: (item: T, index: number) => Promise<void>): Promise<void> {
+  let next = 0;
+  const worker = async () => {
+    for (let i = next++; i < items.length; i = next++) await work(items[i]!, i);
+  };
+  await Promise.all(Array.from({ length: Math.min(items.length, availableParallelism(), 8) }, worker));
+}
+
 /** Frame every job, several at a time. One bad image doesn't stop the rest. */
 export async function runJobs(jobs: Job[], options: Omit<FrameOptions, "input">): Promise<Outcome[]> {
   const compositor = new Compositor();
   const outcomes: Outcome[] = new Array(jobs.length);
-  let next = 0;
-  const worker = async () => {
-    for (let i = next++; i < jobs.length; i = next++) {
-      const job = jobs[i]!;
-      try {
-        const { png, detection, shot } = await frameDetailed({ ...options, input: job.input }, compositor);
-        await mkdir(path.dirname(path.resolve(job.output)), { recursive: true });
-        await writeFile(job.output, png);
-        outcomes[i] = { ...job, detection, shot };
-      } catch (e) {
-        outcomes[i] = { ...job, error: e instanceof Error ? e : new Error(String(e)) };
-      }
+  await pool(jobs, async (job, i) => {
+    try {
+      const { png, detection, shot } = await frameDetailed({ ...options, input: job.input }, compositor);
+      await mkdir(path.dirname(path.resolve(job.output)), { recursive: true });
+      await writeFile(job.output, png);
+      outcomes[i] = { ...job, detection, shot };
+    } catch (e) {
+      outcomes[i] = { ...job, error: e instanceof Error ? e : new Error(String(e)) };
     }
-  };
-  await Promise.all(Array.from({ length: Math.min(jobs.length, availableParallelism(), 8) }, worker));
+  });
   return outcomes;
 }

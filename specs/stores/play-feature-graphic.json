@@ -1,0 +1,30 @@
+{
+  "id": "play-feature-graphic",
+  "store": "play",
+  "folder": "play/feature-graphic",
+  "label": "Feature graphic",
+  "level": "required",
+  "note": "One per listing, made from the first screenshot.",
+  "platforms": [
+    "android"
+  ],
+  "forms": [
+    "phone"
+  ],
+  "style": "frameless",
+  "sizes": [
+    { "width": 1024, "height": 500 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 1,
+  "warnings": { "device": "Google asks for feature graphics without device imagery." },
+  "sources": [
+    "https://support.google.com/googleplay/android-developer/answer/9866151"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

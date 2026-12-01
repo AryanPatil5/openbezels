@@ -1,0 +1,32 @@
+{
+  "id": "appstore-iphone-6.3",
+  "store": "appstore",
+  "folder": "appstore/iphone-6.3",
+  "label": "iPhone with Dynamic Island (medium display)",
+  "level": "required",
+  "note": "At least one screenshot is required.",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "phone"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 1206, "height": 2622 },
+    { "width": 2622, "height": 1206 },
+    { "width": 1179, "height": 2556 },
+    { "width": 2556, "height": 1179 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}

@@ -1,6 +1,7 @@
-/** Bundle specs/devices into src/generated so nothing reads files or runs zod at run time. */
+/** Bundle specs into src/generated so nothing reads files or runs zod at run time. */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { parseDevice } from "../src/schema.js";
+import { parseTarget } from "../src/store/schema.js";
 
 const devices = readdirSync("specs/devices")
   .filter((f) => f.endsWith(".json"))
@@ -19,16 +20,36 @@ for (const d of devices)
     names.set(name, d.id);
   }
 
-export const source =
-  `// Generated from specs/devices by "pnpm gen". Do not edit.\n` +
-  `import type { Device } from "../schema.js";\n\n` +
-  `export const DEVICES: readonly Device[] = ${JSON.stringify(devices, null, 2)};\n`;
+const ORDER = { required: 0, recommended: 1, optional: 2 };
+const targets = readdirSync("specs/stores")
+  .filter((f) => f.endsWith(".json"))
+  .sort()
+  .map((f) => {
+    const target = parseTarget(JSON.parse(readFileSync(`specs/stores/${f}`, "utf8")), f);
+    if (`${target.id}.json` !== f) throw new Error(`${f} should be named ${target.id}.json`);
+    return target;
+  })
+  .sort((a, b) => a.store.localeCompare(b.store) || ORDER[a.level] - ORDER[b.level]);
 
-if (!process.argv.includes("--check")) {
+const files: Record<string, string> = {
+  "src/generated/devices.ts":
+    `// Generated from specs/devices by "pnpm gen". Do not edit.\n` +
+    `import type { Device } from "../schema.js";\n\n` +
+    `export const DEVICES: readonly Device[] = ${JSON.stringify(devices, null, 2)};\n`,
+  "src/generated/stores.ts":
+    `// Generated from specs/stores by "pnpm gen". Do not edit.\n` +
+    `import type { StoreTarget } from "../store/schema.js";\n\n` +
+    `export const STORE_TARGETS: readonly StoreTarget[] = ${JSON.stringify(targets, null, 2)};\n`,
+};
+
+if (process.argv.includes("--check")) {
+  for (const [path, source] of Object.entries(files))
+    if (readFileSync(path, "utf8") !== source) {
+      console.error(`${path} is out of date. Run "pnpm gen".`);
+      process.exitCode = 1;
+    }
+} else {
   mkdirSync("src/generated", { recursive: true });
-  writeFileSync("src/generated/devices.ts", source);
-  console.log(`${devices.length} device${devices.length === 1 ? "" : "s"}`);
-} else if (readFileSync("src/generated/devices.ts", "utf8") !== source) {
-  console.error('src/generated/devices.ts is out of date. Run "pnpm gen".');
-  process.exit(1);
+  for (const [path, source] of Object.entries(files)) writeFileSync(path, source);
+  console.log(`${devices.length} devices, ${targets.length} store targets`);
 }

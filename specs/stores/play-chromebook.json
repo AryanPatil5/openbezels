@@ -1,0 +1,43 @@
+{
+  "id": "play-chromebook",
+  "store": "play",
+  "folder": "play/chromebook",
+  "label": "Chromebook",
+  "level": "recommended",
+  "note": "At least 4 to show the app on large screens.",
+  "platforms": [
+    "android"
+  ],
+  "forms": [
+    "laptop",
+    "desktop"
+  ],
+  "style": "device",
+  "sizes": [
+    { "width": 1920, "height": 1080 },
+    { "width": 1080, "height": 1920 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 8,
+  "rules": {
+    "minSide": 1080,
+    "maxSide": 7680,
+    "aspects": [
+      "9:16",
+      "16:9"
+    ]
+  },
+  "warnings": {
+    "title": "Google asks for tablet and Chromebook screenshots without text that isn't part of the app."
+  },
+  "sources": [
+    "https://support.google.com/googleplay/android-developer/answer/9866151"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true,
+  "chosenSize": true
+}

@@ -1,0 +1,30 @@
+{
+  "id": "appstore-apple-tv",
+  "store": "appstore",
+  "folder": "appstore/apple-tv",
+  "label": "Apple TV",
+  "level": "required",
+  "note": "Required for Apple TV apps. Never picked automatically.",
+  "platforms": [
+    "apple"
+  ],
+  "forms": [
+    "tv"
+  ],
+  "style": "fill",
+  "sizes": [
+    { "width": 3840, "height": 2160 },
+    { "width": 1920, "height": 1080 }
+  ],
+  "formats": [
+    "png",
+    "jpeg"
+  ],
+  "alpha": false,
+  "maxCount": 10,
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": true
+}
