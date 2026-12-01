@@ -10,6 +10,7 @@ import type { Device } from "../schema.js";
 import { canvasSize, describe, selectTargets, suits, type StoreTarget } from "../store/targets.js";
 import { planJobs, pool } from "./batch.js";
 import { titleFont } from "./fonts.js";
+import { BezelFolder, compositeBezel } from "./bezels.js";
 import { Compositor, imageSize } from "./raster.js";
 
 export interface StoreOptions extends GenericOptions {
@@ -30,6 +31,8 @@ export interface StoreOptions extends GenericOptions {
   background?: string;
   padding?: number;
   shadow?: boolean;
+  /** Folder of bezel PNGs of your own to use instead of drawn frames. */
+  bezels?: string;
   title?: string | TitleOptions;
   /** Headlines by file name, with or without its extension. */
   titles?: Readonly<Record<string, string>>;
@@ -110,7 +113,7 @@ export class StoreRenderer {
     target: StoreTarget,
     device: Device,
     landscape: boolean,
-    options: Omit<StoreOptions, "input" | "out" | "store" | "device" | "devices" | "finish" | "locale" | "titles"> & { finish?: string },
+    options: Omit<StoreOptions, "input" | "out" | "store" | "device" | "devices" | "finish" | "locale" | "titles" | "bezels"> & { finish?: string; bezels?: BezelFolder; bezelName?: string },
   ): Promise<{ bytes: Buffer; ext: string }> {
     const shot = await imageSize(input);
     const size = canvasSize(target, shot);
@@ -132,11 +135,25 @@ export class StoreRenderer {
       ...(options.finish !== undefined && { finish: options.finish }),
       ...(style === "frameless" && options.radius !== undefined && { radius: options.radius }),
     };
-    const framed = await this.compositor.composite(input, device, render);
-    const box = layout(device, render);
-    // Fit the device itself. Its shadow may run past the area, and off the canvas.
-    const flat = layout(device, { ...render, shadow: false });
-    const inset = { x: box.screen.x - flat.screen.x, y: box.screen.y - flat.screen.y };
+    let framed: Buffer;
+    let box: { width: number; height: number };
+    let flat: { width: number; height: number };
+    let inset: { x: number; y: number };
+    if (options.bezels && style === "device") {
+      const bezel = await options.bezels.match(shot, options.bezelName, options.finish);
+      framed = await compositeBezel(input, bezel, { shadow: options.shadow ?? true });
+      box = await imageSize(framed);
+      flat = bezel.turned ? { width: bezel.bezel.height, height: bezel.bezel.width } : bezel.bezel;
+      inset = { x: (box.width - flat.width) / 2, y: (box.height - flat.height) / 2 };
+    } else {
+      framed = await this.compositor.composite(input, device, render);
+      const whole = layout(device, render);
+      // Fit the device itself. Its shadow may run past the area, and off the canvas.
+      const bare = layout(device, { ...render, shadow: false });
+      box = whole;
+      flat = bare;
+      inset = { x: whole.screen.x - bare.screen.x, y: whole.screen.y - bare.screen.y };
+    }
     const scale = Math.min(area.width / flat.width, area.height / flat.height);
     const left = Math.round(area.x + (area.width - flat.width * scale) / 2 - inset.x * scale);
     const top = Math.round(area.y + (area.height - flat.height * scale) / 2 - inset.y * scale);
@@ -160,7 +177,9 @@ export class StoreRenderer {
 
 /** Frame a screenshot or a folder of them for every chosen store size. */
 export async function exportStore(options: StoreOptions): Promise<StoreResult> {
-  const { input, out, store, device: name, devices, finish: choice, locale = "", titles, ...rest } = options;
+  const { input, out, store, device: name, devices, finish: choice, locale = "", titles, bezels: dir, ...rest } = options;
+  const bezels = dir ? new BezelFolder(dir) : undefined;
+  await bezels?.load();
   const { targets, stores, named } = selectTargets(store);
   const notes = new Set<string>();
   const errors: StoreResult["errors"] = [];
@@ -177,7 +196,7 @@ export async function exportStore(options: StoreOptions): Promise<StoreResult> {
     jobs.map(async (job) => {
       try {
         const size = await imageSize(job.input);
-        const found = name ? fitDevice(name, size.width, size.height, generic) : detectDevice(size.width, size.height, { ...generic, ...(devices && { prefer: devices }) });
+        const found = name && !bezels ? fitDevice(name, size.width, size.height, generic) : detectDevice(size.width, size.height, { ...generic, ...(devices && { prefer: devices }) });
         return { job, size, found };
       } catch (e) {
         errors.push({ input: job.input, error: e instanceof Error ? e : new Error(String(e)) });
@@ -186,7 +205,7 @@ export async function exportStore(options: StoreOptions): Promise<StoreResult> {
     }),
   );
 
-  interface Task { job: (typeof jobs)[number]; target: StoreTarget; device: Device; landscape: boolean; options: typeof rest & { finish?: string } }
+  interface Task { job: (typeof jobs)[number]; target: StoreTarget; device: Device; landscape: boolean; options: typeof rest & { finish?: string; bezels?: BezelFolder; bezelName?: string } }
   const tasks: Task[] = [];
   const perFolder = new Map<string, number>();
   for (const target of targets) {
@@ -220,8 +239,9 @@ export async function exportStore(options: StoreOptions): Promise<StoreResult> {
         ...rest,
         ...(line !== undefined && { title: { ...shared, text: line } }),
         ...(finish !== undefined && { finish }),
+        ...(bezels && { bezels, ...(name && { bezelName: name }) }),
       };
-      if (foreign && !name && (options.style ?? target.style) === "device" && mine.form !== "watch") {
+      if (foreign && !name && !bezels && (options.style ?? target.style) === "device" && mine.form !== "watch") {
         const id = (mine.form.startsWith("foldable") ? "generic-tablet" : `generic-${mine.form}`) as GenericId;
         device = genericDevice(id, size.width, size.height, generic);
         landscape = genericTurns(id) && size.width > size.height;

@@ -67,6 +67,9 @@
     "url": {
       "type": "string"
     },
+    "bezels": {
+      "type": "string"
+    },
     "store": {
       "anyOf": [
         {

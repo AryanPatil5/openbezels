@@ -27,10 +27,15 @@ function table(rows: string[][]): string {
 
 /** What was picked for each screenshot size, said once per size. */
 function detectionNotes(outcomes: Outcome[], chosen: boolean): string[] {
-  if (chosen) return [];
+  if (chosen && !outcomes.some((o) => o.bezel)) return [];
   const notes = new Map<string, string>();
-  for (const { detection, shot } of outcomes) {
+  for (const { detection, shot, bezel } of outcomes) {
     if (!detection) continue;
+    if (bezel) {
+      const also = bezel.others.length ? ` ${bezel.others.length} more fit. Narrow with --finish or --device.` : "";
+      notes.set(`${shot.width} x ${shot.height}`, `${shot.width} x ${shot.height} went into ${path.basename(bezel.bezel.file)}.${also}`);
+      continue;
+    }
     const { device, match, candidates } = detection;
     const size = `${shot.width} x ${shot.height}`;
     if (match === "generic") notes.set(size, `${size} matches no known device. Used ${device.id}.`);
@@ -53,6 +58,7 @@ interface FrameFlags {
   shadow?: boolean;
   style?: "device" | "frameless";
   url?: string;
+  bezels?: string;
   store?: string;
   title?: string;
   titleFont?: string;
@@ -157,6 +163,7 @@ program
   .addOption(
     new Option("--cutout <type>", "cutout of a generic frame").choices(["none", "island", "punch-hole", "notch"]),
   )
+  .option("--bezels <dir>", "use your own bezel PNGs from this folder (--device and --finish match file names)")
   .option("--store <targets>", "make upload-ready store images: all, appstore, play, or target ids")
   .option("--title <text>", "headline above the device on store images")
   .option("--title-font <font>", "font file or installed family (default: Inter)")
@@ -168,8 +175,8 @@ program
     const name = flags.device;
     // Fail on a bad flag once, not once per screenshot.
     parseBackground(flags.background);
-    const device = name && !isGenericId(name) ? getDevice(name) : undefined;
-    if (name && !isGenericId(name) && !device)
+    const device = name && !flags.bezels && !isGenericId(name) ? getDevice(name) : undefined;
+    if (name && !flags.bezels && !isGenericId(name) && !device)
       throw new Error(`Unknown device "${name}". Run "openbezels list" to see them all.`);
     if (device) getFinish(device, flags.finish);
 

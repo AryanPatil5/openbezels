@@ -33,6 +33,8 @@ export const configSchema = z.strictObject({
   radius: z.number().nonnegative().optional(),
   cutout: z.enum(["none", "island", "punch-hole", "notch"]).optional(),
   url: z.string().optional(),
+  /** Folder of your own bezel PNGs, relative to this file. */
+  bezels: z.string().optional(),
   /** Store targets. Without this, plain framed images are made. */
   store: z.union([z.string(), z.array(z.string()).min(1)]).optional(),
   titleFont: z.string().optional(),
@@ -58,7 +60,9 @@ export async function loadConfig(file: string): Promise<Config> {
     const lines = result.error.issues.map((i) => `  ${i.path.join(".") || "(root)"}: ${i.message}`);
     throw new Error(`${file} has problems:\n${lines.join("\n")}`);
   }
-  const { device, devices = [], finish } = result.data;
+  const { devices = [], finish, bezels } = result.data;
+  // With bezels of your own, the device name is matched against file names.
+  const device = bezels ? undefined : result.data.device;
   const names = [...devices, ...(device ? [device] : []), ...(typeof finish === "object" ? Object.keys(finish) : [])];
   const unknown = names.filter((n) => !getDevice(n) && !isGenericId(n));
   if (unknown.length) throw new Error(`${file} names unknown device${unknown.length > 1 ? "s" : ""} ${unknown.join(", ")}. Run "openbezels list" to see them all.`);
@@ -73,7 +77,7 @@ export interface ConfigResult {
 
 /** Run everything a config file describes. Paths are relative to `base`. */
 export async function runConfig(config: Config, base = process.cwd()): Promise<ConfigResult> {
-  const { $schema: _, input, out, locales, store, title, titles, titleFont, titleColor, titleSize, background, ...rest } = config;
+  const { $schema: _, input, out, locales, store, title, titles, titleFont, titleColor, titleSize, background, bezels, ...rest } = config;
   const output = path.resolve(base, out ?? (store ? "store" : "framed"));
   const passes = locales
     ? Object.entries(locales).map(([locale, own]) => ({ locale, own, input: path.resolve(base, own.input ?? path.join(input, locale)) }))
@@ -83,7 +87,7 @@ export async function runConfig(config: Config, base = process.cwd()): Promise<C
   const font = titleFont && /[\\/.]/.test(titleFont) ? path.resolve(base, titleFont) : titleFont;
   for (const pass of passes) {
     const bg = pass.own?.background ?? background;
-    const shared = { ...rest, ...(bg !== undefined && { background: bg }) };
+    const shared = { ...rest, ...(bezels && { bezels: path.resolve(base, bezels) }), ...(bg !== undefined && { background: bg }) };
     if (!store) {
       const jobs = await planJobs(pass.input, pass.locale ? path.join(output, pass.locale) : output);
       result.frames.push(...(await runJobs(jobs, shared)));

@@ -2,6 +2,7 @@ import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { frameDetailed, type Framed, type FrameOptions } from "./frame.js";
+import { BezelFolder } from "./bezels.js";
 import { Compositor } from "./raster.js";
 
 const IMAGE = /\.(png|jpe?g|webp)$/i;
@@ -11,7 +12,7 @@ export interface Job {
   output: string;
 }
 
-export type Outcome = Job & (({ error?: undefined } & Omit<Framed, "png">) | { error: Error; detection?: undefined; shot?: undefined });
+export type Outcome = Job & (({ error?: undefined } & Omit<Framed, "png">) | { error: Error; detection?: undefined; shot?: undefined; bezel?: undefined });
 
 async function walk(dir: string, skip: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -76,13 +77,15 @@ export async function pool<T>(items: readonly T[], work: (item: T, index: number
 /** Frame every job, several at a time. One bad image doesn't stop the rest. */
 export async function runJobs(jobs: Job[], options: Omit<FrameOptions, "input">): Promise<Outcome[]> {
   const compositor = new Compositor();
+  // Read the folder once for the whole batch.
+  if (typeof options.bezels === "string") options = { ...options, bezels: new BezelFolder(options.bezels) };
   const outcomes: Outcome[] = new Array(jobs.length);
   await pool(jobs, async (job, i) => {
     try {
-      const { png, detection, shot } = await frameDetailed({ ...options, input: job.input }, compositor);
+      const { png, ...rest } = await frameDetailed({ ...options, input: job.input }, compositor);
       await mkdir(path.dirname(path.resolve(job.output)), { recursive: true });
       await writeFile(job.output, png);
-      outcomes[i] = { ...job, detection, shot };
+      outcomes[i] = { ...job, ...rest };
     } catch (e) {
       outcomes[i] = { ...job, error: e instanceof Error ? e : new Error(String(e)) };
     }
