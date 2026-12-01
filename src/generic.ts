@@ -56,7 +56,7 @@ export function genericDevice(id: GenericId, width: number, height: number, opti
     "generic-laptop": { inset: px(0.026), chin: px(0.014), rim: px(0.006), radius: px(0.012) },
     "generic-desktop": { inset: px(0.024), chin: 0, rim: px(0.006), radius: px(0.004) },
   }[id];
-  const radius = Math.min(Math.max(0, options.radius ?? shape.radius), short / 2);
+  const radius = Math.round(Math.min(Math.max(0, options.radius ?? shape.radius), short / 2));
   const inset = { top: shape.inset, right: shape.inset, bottom: shape.inset + shape.chin, left: shape.inset };
   const body = {
     width: screen.width + inset.left + inset.right,

@@ -67,6 +67,16 @@ describe("squirclePath", () => {
     }
   });
 
+  it("rounds each corner by its own radius", () => {
+    const pts = sample(squirclePath(0, 0, 1000, 1000, [0, 100, 200, 50]));
+    const depth = (f: (x: number, y: number) => number) => Math.min(...pts.map(([x, y]) => f(x, y)));
+    const d = (r: number) => 2 * r * (1 - Math.SQRT1_2);
+    expect(depth((x, y) => x + y)).toBeCloseTo(0, 0);
+    expect(depth((x, y) => 1000 - x + y)).toBeCloseTo(d(100), 0);
+    expect(depth((x, y) => 2000 - x - y)).toBeCloseTo(d(200), 0);
+    expect(depth((x, y) => x + 1000 - y)).toBeCloseTo(d(50), 0);
+  });
+
   it("draws a plain rectangle at radius 0", () => {
     expect(squirclePath(1, 2, 30, 40, 0)).toBe("M1 2h30v40h-30z");
   });

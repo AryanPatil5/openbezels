@@ -1,6 +1,6 @@
 import type { Button, Cutout, Device, Finish } from "../schema.js";
 import { backgroundSvg, parseBackground } from "./background.js";
-import { fmt, insetRadius, squirclePath } from "./squircle.js";
+import { corners, fmt, insetRadius, squirclePath, type Corners } from "./squircle.js";
 
 export interface RenderOptions {
   /** Finish id. Defaults to the first finish in the spec. */
@@ -26,7 +26,7 @@ export interface FrameLayout {
   /** Device body on the canvas. */
   body: { x: number; y: number; width: number; height: number };
   /** Screen on the canvas. */
-  screen: { x: number; y: number; width: number; height: number; cornerRadius: number };
+  screen: { x: number; y: number; width: number; height: number; cornerRadius: Corners };
 }
 
 const escapeXml = (s: string) =>
@@ -89,10 +89,11 @@ export function layout(device: Device, options: RenderOptions = {}): FrameLayout
       width: Math.ceil(m.left + body.width + m.right),
       height: Math.ceil(m.top + body.height + m.bottom),
       body: { x: m.left, y: m.top, width: body.width, height: body.height },
-      screen: { x: m.left + inset.left, y: m.top + inset.top, ...screen, cornerRadius: device.screenCornerRadius },
+      screen: { x: m.left + inset.left, y: m.top + inset.top, ...screen, cornerRadius: corners(device.screenCornerRadius) },
     };
   }
   // A quarter turn counter-clockwise maps the portrait right edge to the top.
+  const [tl, tr, br, bl] = corners(device.screenCornerRadius);
   return {
     width: Math.ceil(m.top + body.height + m.bottom),
     height: Math.ceil(m.right + body.width + m.left),
@@ -102,7 +103,7 @@ export function layout(device: Device, options: RenderOptions = {}): FrameLayout
       y: m.right + inset.right,
       width: screen.height,
       height: screen.width,
-      cornerRadius: device.screenCornerRadius,
+      cornerRadius: [tr, br, bl, tl],
     },
   };
 }
@@ -195,7 +196,7 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
   const ring = (gap: number) =>
     squirclePath(
       gap, gap, body.width - 2 * gap, body.height - 2 * gap,
-      insetRadius(body.cornerRadius, gap), smooth, screenRadius || body.cornerRadius,
+      insetRadius(body.cornerRadius, gap), smooth, screenRadius,
     );
   const bodyPath = ring(0);
   const screenPath = squirclePath(0, 0, screen.width, screen.height, screenRadius, smooth);
@@ -229,7 +230,7 @@ export function renderSvg(device: Device, options: RenderOptions = {}): string {
   // keeps the canvas from showing through it.
   const backing =
     src !== undefined || options.part === "under"
-      ? `<path d="${squirclePath(inset.left - 2, inset.top - 2, screen.width + 4, screen.height + 4, screenRadius + 2, smooth, screenRadius || 2)}" fill="#000"/>`
+      ? `<path d="${squirclePath(inset.left - 2, inset.top - 2, screen.width + 4, screen.height + 4, insetRadius(screenRadius, -2), smooth, screenRadius)}" fill="#000"/>`
       : "";
 
   const image =

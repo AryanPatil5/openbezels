@@ -56,11 +56,15 @@
       ]
     }
   ],
-  "aliases": ["iphone17pro", "17-pro"],
+  "aliases": [
+    "iphone17pro",
+    "17-pro"
+  ],
   "sources": [
     "https://support.apple.com/en-us/125090",
     "https://github.com/kylebshr/ScreenCorners",
-    "https://www.macrumors.com/2026/01/23/iphone-18-pro-alleged-dynamic-island-size/"
+    "https://www.macrumors.com/2026/01/23/iphone-18-pro-alleged-dynamic-island-size/",
+    "https://screens.guide/"
   ],
   "checkedAt": "2026-12-01",
   "verified": false,
@@ -70,10 +74,6 @@
       "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
     },
     {
-      "field": "screenCornerRadius",
-      "note": "62 pt (186 px) as reported by the device and collected by ScreenCorners. Apple does not publish it."
-    },
-    {
       "field": "screenInset",
       "note": "Totals are derived from Apple's body size (71.9 x 150.0 mm) and panel size at 460 ppi. An even split per axis is assumed."
     },
@@ -81,10 +81,7 @@
       "field": "rim",
       "note": "Not published. The split between metal edge and black border was chosen by eye."
     },
-    {
-      "field": "cornerSmoothing",
-      "note": "Not published. Chosen by eye."
-    },
+    { "field": "cornerSmoothing", "note": "Not published. Chosen by eye." },
     {
       "field": "cutout",
       "note": "Width from a press report of 20.76 mm. Height and top offset are not published and were chosen by eye."

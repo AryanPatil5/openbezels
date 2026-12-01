@@ -1,0 +1,94 @@
+{
+  "id": "iphone-duo-inner",
+  "displayName": "iPhone Duo (inner display)",
+  "platform": "ios",
+  "year": 2026,
+  "screen": { "width": 2853, "height": 2007 },
+  "body": { "width": 2977, "height": 2131, "cornerRadius": 227 },
+  "screenInset": { "top": 62, "right": 62, "bottom": 62, "left": 62 },
+  "screenCornerRadius": 165,
+  "rim": 14,
+  "cornerSmoothing": 0.6,
+  "bezelColor": "#050506",
+  "cutout": { "type": "none" },
+  "buttons": [
+    { "side": "top", "offset": 2060, "length": 150, "protrusion": 7 },
+    { "side": "top", "offset": 2250, "length": 150, "protrusion": 7 },
+    { "side": "right", "offset": 560, "length": 270, "protrusion": 7 },
+    { "side": "right", "offset": 1180, "length": 220, "protrusion": 0 }
+  ],
+  "finishes": [
+    {
+      "id": "night-sky",
+      "label": "Night Sky",
+      "bodyColor": "#39465e",
+      "edgeGradient": [
+        { "at": 0, "color": "#151b28" },
+        { "at": 0.14, "color": "#39465e" },
+        { "at": 0.4, "color": "#7f8fae" },
+        { "at": 0.75, "color": "#46546f" },
+        { "at": 1, "color": "#10151f" }
+      ]
+    },
+    {
+      "id": "star-white",
+      "label": "Star White",
+      "bodyColor": "#e4e2dd",
+      "edgeGradient": [
+        { "at": 0, "color": "#96948f" },
+        { "at": 0.14, "color": "#d1cfca" },
+        { "at": 0.4, "color": "#faf8f3" },
+        { "at": 0.75, "color": "#dfddd8" },
+        { "at": 1, "color": "#8a8883" }
+      ]
+    }
+  ],
+  "aliases": [
+    "iphone-duo",
+    "iphone-duo-open",
+    "duo-inner"
+  ],
+  "screenshotSizes": [
+    { "width": 2670, "height": 1878 }
+  ],
+  "sources": [
+    "https://www.apple.com/iphone-duo/specs/",
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/",
+    "https://screens.guide/",
+    "https://github.com/appandflow/react-native-safe-area-context/pull/792",
+    "https://www.macrumors.com/roundup/iphone-duo/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": false,
+  "unverified": [
+    {
+      "field": "body.cornerRadius",
+      "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
+    },
+    {
+      "field": "screenInset",
+      "note": "Totals are derived from Apple's open body size (164.6 x 117.8 mm) and panel size at 430 ppi, in the px scale of its 2853 x 2007 screenshots. An even split per axis is assumed."
+    },
+    {
+      "field": "screenCornerRadius",
+      "note": "55 pt is the radius the system lays out with. Its private display radius property reports 59."
+    },
+    {
+      "field": "rim",
+      "note": "Not published. The split between metal edge and black border was chosen by eye."
+    },
+    { "field": "cornerSmoothing", "note": "Not published. Chosen by eye." },
+    {
+      "field": "fold",
+      "note": "The crease is not drawn. Antenna breaks and hinge details are left out."
+    },
+    {
+      "field": "buttons",
+      "note": "Which edges they are on is documented. Offsets and lengths are not and were chosen by eye."
+    },
+    {
+      "field": "finishes.colors",
+      "note": "Finish names are from Apple. The hex values are original approximations."
+    }
+  ]
+}

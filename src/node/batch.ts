@@ -1,8 +1,7 @@
 import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
-import type { Detection } from "../detect.js";
-import { frameDetailed, type FrameOptions } from "./frame.js";
+import { frameDetailed, type Framed, type FrameOptions } from "./frame.js";
 import { Compositor } from "./raster.js";
 
 const IMAGE = /\.(png|jpe?g|webp)$/i;
@@ -12,7 +11,7 @@ export interface Job {
   output: string;
 }
 
-export type Outcome = Job & ({ detection: Detection; error?: undefined } | { error: Error; detection?: undefined });
+export type Outcome = Job & (({ error?: undefined } & Omit<Framed, "png">) | { error: Error; detection?: undefined; shot?: undefined });
 
 async function walk(dir: string, skip: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -74,10 +73,10 @@ export async function runJobs(jobs: Job[], options: Omit<FrameOptions, "input">)
     for (let i = next++; i < jobs.length; i = next++) {
       const job = jobs[i]!;
       try {
-        const { png, detection } = await frameDetailed({ ...options, input: job.input }, compositor);
+        const { png, detection, shot } = await frameDetailed({ ...options, input: job.input }, compositor);
         await mkdir(path.dirname(path.resolve(job.output)), { recursive: true });
         await writeFile(job.output, png);
-        outcomes[i] = { ...job, detection };
+        outcomes[i] = { ...job, detection, shot };
       } catch (e) {
         outcomes[i] = { ...job, error: e instanceof Error ? e : new Error(String(e)) };
       }

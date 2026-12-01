@@ -1,0 +1,109 @@
+{
+  "id": "galaxy-s26",
+  "displayName": "Galaxy S26",
+  "platform": "android",
+  "year": 2026,
+  "screen": { "width": 1080, "height": 2340 },
+  "body": { "width": 1160, "height": 2420, "cornerRadius": 145 },
+  "screenInset": { "top": 40, "right": 40, "bottom": 40, "left": 40 },
+  "screenCornerRadius": 105,
+  "rim": 15,
+  "cornerSmoothing": 0.4,
+  "bezelColor": "#050506",
+  "cutout": { "type": "punch-hole", "diameter": 62, "top": 42 },
+  "buttons": [
+    { "side": "right", "offset": 470, "length": 330, "protrusion": 6 },
+    { "side": "right", "offset": 880, "length": 180, "protrusion": 6 }
+  ],
+  "finishes": [
+    {
+      "id": "black",
+      "label": "Black",
+      "bodyColor": "#2b2c2f",
+      "edgeGradient": [
+        { "at": 0, "color": "#101113" },
+        { "at": 0.14, "color": "#2b2c2f" },
+        { "at": 0.4, "color": "#606267" },
+        { "at": 0.75, "color": "#393a3e" },
+        { "at": 1, "color": "#0c0d0f" }
+      ]
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "bodyColor": "#e6e6e4",
+      "edgeGradient": [
+        { "at": 0, "color": "#989896" },
+        { "at": 0.14, "color": "#d2d2d0" },
+        { "at": 0.4, "color": "#f9f9f7" },
+        { "at": 0.75, "color": "#e1e1df" },
+        { "at": 1, "color": "#8c8c8a" }
+      ]
+    },
+    {
+      "id": "cobalt-violet",
+      "label": "Cobalt Violet",
+      "bodyColor": "#5a5790",
+      "edgeGradient": [
+        { "at": 0, "color": "#2e2c54" },
+        { "at": 0.14, "color": "#514e85" },
+        { "at": 0.4, "color": "#8f8cc4" },
+        { "at": 0.75, "color": "#625f99" },
+        { "at": 1, "color": "#27254a" }
+      ]
+    },
+    {
+      "id": "sky-blue",
+      "label": "Sky Blue",
+      "bodyColor": "#b4c8da",
+      "edgeGradient": [
+        { "at": 0, "color": "#6f8396" },
+        { "at": 0.14, "color": "#a1b5c8" },
+        { "at": 0.4, "color": "#dbe8f3" },
+        { "at": 0.75, "color": "#b1c5d7" },
+        { "at": 1, "color": "#65788a" }
+      ]
+    }
+  ],
+  "aliases": [
+    "galaxys26",
+    "samsung-galaxy-s26"
+  ],
+  "sources": [
+    "https://www.samsung.com/uk/support/mobile-devices/what-are-the-differences-between-the-galaxy-s26-ultra-s26-plus-and-s26/",
+    "https://www.samsung.com/uk/smartphones/galaxy-s26/specs/",
+    "https://www.samsung.com/uk/smartphones/galaxy-s26/compare/",
+    "https://www.gsmarena.com/samsung_galaxy_s26_5g-14456.php"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": false,
+  "unverified": [
+    {
+      "field": "body.cornerRadius",
+      "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
+    },
+    { "field": "screen", "note": "Samsung's page says FHD+. The exact 1080 x 2340 is from GSMArena." },
+    {
+      "field": "screenCornerRadius",
+      "note": "Estimated from Samsung's two diagonals, 6.3 in as a rectangle and 6.1 in with rounded corners. Those are rounded, so the true value may differ by a third or more."
+    },
+    {
+      "field": "screenInset",
+      "note": "Totals are derived from Samsung's body size (71.7 x 149.6 mm) and panel size at 411 ppi, rounded to whole pixels. An even split per axis is assumed."
+    },
+    {
+      "field": "rim",
+      "note": "Not published. The split between metal edge and black border was chosen by eye."
+    },
+    { "field": "cornerSmoothing", "note": "Not published. Chosen by eye." },
+    {
+      "field": "cutout",
+      "note": "Samsung documents a camera hole but not its size or position. Chosen by eye."
+    },
+    { "field": "buttons", "note": "Not in the sources. Chosen by eye." },
+    {
+      "field": "finishes.colors",
+      "note": "Finish names are from Samsung. The hex values are original approximations."
+    }
+  ]
+}

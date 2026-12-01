@@ -76,7 +76,8 @@
     "https://www.apple.com/iphone-air/specs/",
     "https://github.com/kylebshr/ScreenCorners",
     "https://useyourloaf.com/blog/iphone-17-screen-sizes/",
-    "https://www.macrumors.com/2026/01/23/iphone-18-pro-alleged-dynamic-island-size/"
+    "https://www.macrumors.com/2026/01/23/iphone-18-pro-alleged-dynamic-island-size/",
+    "https://screens.guide/"
   ],
   "checkedAt": "2026-12-01",
   "verified": false,
@@ -84,10 +85,6 @@
     {
       "field": "body.cornerRadius",
       "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
-    },
-    {
-      "field": "screenCornerRadius",
-      "note": "62 pt (186 px) as reported by the device and collected by ScreenCorners. Apple does not publish it."
     },
     {
       "field": "screenInset",

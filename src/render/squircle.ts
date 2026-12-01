@@ -11,6 +11,16 @@
  * the corner always passes through the 45 degree point of a circle that size.
  */
 
+/** One radius for every corner, or top-left, top-right, bottom-right, bottom-left. */
+export type Radius = number | readonly [number, number, number, number];
+export type Corners = [number, number, number, number];
+
+export const corners = (r: Radius): Corners => (typeof r === "number" ? [r, r, r, r] : [...r]);
+
+/** Radii for a shape `gap` px inside another one concentric with it. Negative gaps grow. */
+export const insetRadius = (outer: Radius, gap: number): Corners =>
+  corners(outer).map((r) => Math.max(0, r - gap)) as Corners;
+
 interface Point {
   /** Position along and away from the edge, starting where the corner begins. */
   x: number;
@@ -69,29 +79,20 @@ function fit(wanted: number, limit: number): Corner {
   return unitCorner(lo);
 }
 
-/**
- * `reference` is the radius of the contour this one runs parallel to. Contours
- * that share a reference keep an exactly even gap all the way round.
- */
-export function squirclePath(
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  radius: number,
-  smoothing = 0.6,
-  reference = radius,
-): string {
-  if (radius <= 0) return `M${fmt(x)} ${fmt(y)}h${fmt(w)}v${fmt(h)}h${fmt(-w)}z`;
-  const limit = Math.min(w, h) / 2;
+interface Drawn {
+  /** Distance along each edge the corner takes up. */
+  p: number;
+  cubics: number[][];
+}
+
+/** A corner with its origin where it starts, x along the incoming edge. */
+function drawCorner(radius: number, smoothing: number, reference: number, limit: number): Drawn {
   const r = Math.min(radius, limit);
+  if (r <= 0) return { p: 0, cubics: [] };
   // Offsetting inward past the tightest bend would fold the curve over itself.
-  const base = Math.min(reference, r);
+  const base = reference > 0 ? Math.min(reference, r) : r;
   const gap = r - base;
   const { points, extent } = fit(smoothing, (limit - gap) / base);
-  const p = extent * base + gap;
-
-  // Work in the top-right corner: origin at its start, x along the top edge.
   const at = (i: number) => {
     const q = points[Math.round((i / SEGMENTS) * STEPS)]!;
     return {
@@ -104,34 +105,50 @@ export function squirclePath(
   for (let i = 0; i < SEGMENTS; i++) {
     const a = at(i);
     const b = at(i + 1);
-    const turn = b.angle - a.angle;
-    const chord = Math.hypot(b.x - a.x, b.y - a.y);
-    const handle = chord / 3 / Math.cos(turn / 4) ** 2;
+    const handle = Math.hypot(b.x - a.x, b.y - a.y) / 3 / Math.cos((b.angle - a.angle) / 4) ** 2;
     cubics.push([
       a.x + handle * Math.cos(a.angle), a.y + handle * Math.sin(a.angle),
       b.x - handle * Math.cos(b.angle), b.y - handle * Math.sin(b.angle),
       b.x, b.y,
     ]);
   }
+  return { p: extent * base + gap, cubics };
+}
 
-  // The same corner, a quarter turn at a time, clockwise from the top right.
-  const corners: [number, number, number, number][] = [
-    [x + w - p, y, 1, 0],
-    [x + w, y + h - p, 0, 1],
-    [x + p, y + h, -1, 0],
-    [x, y + p, 0, -1],
+/**
+ * `reference` is the radius of the contour this one runs parallel to. Contours
+ * that share a reference keep an exactly even gap all the way round.
+ */
+export function squirclePath(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: Radius,
+  smoothing = 0.6,
+  reference: Radius = radius,
+): string {
+  const radii = corners(radius);
+  if (radii.every((r) => r <= 0)) return `M${fmt(x)} ${fmt(y)}h${fmt(w)}v${fmt(h)}h${fmt(-w)}z`;
+  const limit = Math.min(w, h) / 2;
+  const refs = corners(reference);
+  const [tl, tr, br, bl] = radii.map((r, i) => drawCorner(r, smoothing, refs[i]!, limit)) as [Drawn, Drawn, Drawn, Drawn];
+
+  // The same shape of corner, a quarter turn at a time, clockwise from the top right.
+  const placed: [Drawn, number, number, number, number][] = [
+    [tr, x + w - tr.p, y, 1, 0],
+    [br, x + w, y + h - br.p, 0, 1],
+    [bl, x + bl.p, y + h, -1, 0],
+    [tl, x, y + tl.p, 0, -1],
   ];
-  const path = corners.map(([ox, oy, cos, sin], i) => {
+  const path = placed.map(([corner, ox, oy, cos, sin], i) => {
     const turn = (c: number[]) => {
       const out: string[] = [];
       for (let k = 0; k < c.length; k += 2)
         out.push(`${fmt(ox + c[k]! * cos - c[k + 1]! * sin)} ${fmt(oy + c[k]! * sin + c[k + 1]! * cos)}`);
       return `C${out.join(" ")}`;
     };
-    return `${i === 0 ? "M" : "L"}${fmt(ox)} ${fmt(oy)}${cubics.map(turn).join("")}`;
+    return `${i === 0 ? "M" : "L"}${fmt(ox)} ${fmt(oy)}${corner.cubics.map(turn).join("")}`;
   });
   return `${path.join("")}z`;
 }
-
-/** Radius that keeps a shape `gap` px inside another shape concentric with it. */
-export const insetRadius = (outer: number, gap: number): number => Math.max(0, outer - gap);

@@ -1,17 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { detectDevice, fitDevice, getDevice, listDevices } from "../src/detect.js";
+import { canTurn, detectDevice, fitDevice, getDevice, listDevices } from "../src/detect.js";
 import { layout } from "../src/render/svg.js";
 
 const base = getDevice("iphone-17-pro")!;
 
 describe("detectDevice", () => {
   it.each(listDevices().map((d) => [d.id, d] as const))("finds %s's resolution both ways up", (_, d) => {
-    for (const [w, h] of [[d.screen.width, d.screen.height], [d.screen.height, d.screen.width]] as const) {
+    const { width, height } = d.screen;
+    for (const [w, h] of canTurn(d) ? ([[width, height], [height, width]] as const) : ([[width, height]] as const)) {
       const found = detectDevice(w, h);
       expect(found.match).toBe("exact");
       expect(found.candidates).toContain(d);
       expect(found.landscape).toBe(w > h !== found.device.screen.width > found.device.screen.height);
     }
+  });
+
+  it("never turns a Mac or a watch", () => {
+    expect(detectDevice(1664, 2560).device.id).toBe("generic-tablet");
+    expect(detectDevice(496, 416).match).toBe("generic");
+    expect(() => fitDevice("macbook-air-13", 1664, 2560)).toThrow(/doesn't fit/);
+  });
+
+  it("knows a Mac's scaled screenshots and the Duo's panel size", () => {
+    expect(detectDevice(2940, 1912).device.id).toBe("macbook-air-13");
+    expect(detectDevice(1878, 2670)).toMatchObject({ device: { id: "iphone-duo-inner" }, landscape: true });
+  });
+
+  it("prefers the newest real device on shared resolutions", () => {
+    const { device, candidates } = detectDevice(1206, 2622);
+    expect(device.id).toBe("iphone-18-pro");
+    expect(candidates.map((d) => d.id)).toEqual(expect.arrayContaining(["iphone-17", "iphone-17-pro"]));
   });
 
   it("picks the newest when a resolution is shared, and lists them all", () => {

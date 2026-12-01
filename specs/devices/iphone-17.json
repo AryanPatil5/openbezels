@@ -1,0 +1,120 @@
+{
+  "id": "iphone-17",
+  "displayName": "iPhone 17",
+  "platform": "ios",
+  "year": 2025,
+  "screen": { "width": 1206, "height": 2622 },
+  "body": { "width": 1294, "height": 2710, "cornerRadius": 230 },
+  "screenInset": { "top": 44, "right": 44, "bottom": 44, "left": 44 },
+  "screenCornerRadius": 186,
+  "rim": 18,
+  "cornerSmoothing": 0.6,
+  "bezelColor": "#050506",
+  "cutout": { "type": "island", "width": 376, "height": 110, "top": 42 },
+  "buttons": [
+    { "side": "left", "offset": 499, "length": 100, "protrusion": 7 },
+    { "side": "left", "offset": 698, "length": 190, "protrusion": 7 },
+    { "side": "left", "offset": 938, "length": 190, "protrusion": 7 },
+    { "side": "right", "offset": 778, "length": 299, "protrusion": 7 },
+    { "side": "right", "offset": 1716, "length": 229, "protrusion": 0 }
+  ],
+  "finishes": [
+    {
+      "id": "black",
+      "label": "Black",
+      "bodyColor": "#2b2c2f",
+      "edgeGradient": [
+        { "at": 0, "color": "#101113" },
+        { "at": 0.14, "color": "#2b2c2f" },
+        { "at": 0.4, "color": "#606267" },
+        { "at": 0.75, "color": "#393a3e" },
+        { "at": 1, "color": "#0c0d0f" }
+      ]
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "bodyColor": "#e6e6e4",
+      "edgeGradient": [
+        { "at": 0, "color": "#989896" },
+        { "at": 0.14, "color": "#d2d2d0" },
+        { "at": 0.4, "color": "#f9f9f7" },
+        { "at": 0.75, "color": "#e1e1df" },
+        { "at": 1, "color": "#8c8c8a" }
+      ]
+    },
+    {
+      "id": "mist-blue",
+      "label": "Mist Blue",
+      "bodyColor": "#a9bdd4",
+      "edgeGradient": [
+        { "at": 0, "color": "#64788f" },
+        { "at": 0.14, "color": "#95aac2" },
+        { "at": 0.4, "color": "#d2e1f0" },
+        { "at": 0.75, "color": "#a6bad1" },
+        { "at": 1, "color": "#5b6e84" }
+      ]
+    },
+    {
+      "id": "sage",
+      "label": "Sage",
+      "bodyColor": "#adb99b",
+      "edgeGradient": [
+        { "at": 0, "color": "#6b775a" },
+        { "at": 0.14, "color": "#9ba888" },
+        { "at": 0.4, "color": "#d5dfc5" },
+        { "at": 0.75, "color": "#aab698" },
+        { "at": 1, "color": "#616d51" }
+      ]
+    },
+    {
+      "id": "lavender",
+      "label": "Lavender",
+      "bodyColor": "#cfc2dc",
+      "edgeGradient": [
+        { "at": 0, "color": "#8a7c98" },
+        { "at": 0.14, "color": "#bdb0cb" },
+        { "at": 0.4, "color": "#ece2f5" },
+        { "at": 0.75, "color": "#cbbed8" },
+        { "at": 1, "color": "#7e718c" }
+      ]
+    }
+  ],
+  "aliases": [
+    "iphone17"
+  ],
+  "sources": [
+    "https://www.apple.com/iphone-17/specs/",
+    "https://screens.guide/",
+    "https://www.macrumors.com/2026/01/23/iphone-18-pro-alleged-dynamic-island-size/"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": false,
+  "unverified": [
+    {
+      "field": "body.cornerRadius",
+      "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
+    },
+    {
+      "field": "screenInset",
+      "note": "Totals are derived from Apple's body size (71.5 x 149.6 mm) and panel size at 460 ppi, rounded to whole pixels. An even split per axis is assumed."
+    },
+    {
+      "field": "rim",
+      "note": "Not published. The split between metal edge and black border was chosen by eye."
+    },
+    { "field": "cornerSmoothing", "note": "Not published. Chosen by eye." },
+    {
+      "field": "cutout",
+      "note": "Width from a press report of 20.76 mm. Height and top offset are not published and were chosen by eye."
+    },
+    {
+      "field": "buttons",
+      "note": "Which buttons exist is documented. Offsets and lengths are not and were chosen by eye."
+    },
+    {
+      "field": "finishes.colors",
+      "note": "Finish names are from Apple. The hex values are original approximations."
+    }
+  ]
+}

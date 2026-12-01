@@ -10,7 +10,7 @@ import { genericDevice } from "../src/generic.js";
 import { planJobs, runJobs } from "../src/node/batch.js";
 import { frame, frameDetailed } from "../src/node/frame.js";
 import { parseBackground } from "../src/render/background.js";
-import { squirclePath } from "../src/render/squircle.js";
+import { insetRadius, squirclePath } from "../src/render/squircle.js";
 import { layout, renderSvg, type RenderOptions } from "../src/render/svg.js";
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -34,7 +34,7 @@ describe("frame", () => {
     const [w, h] = options.landscape ? [2622, 1206] : [1206, 2622];
     const input = shot(w!, h!);
     const { landscape: _l, ...rest } = options;
-    const a = await pixels(await frame({ input, ...(rest as object) }));
+    const a = await pixels(await frame({ input, device: device.id, ...(rest as object) }));
     const src = `data:image/png;base64,${input.toString("base64")}`;
     const b = await pixels(png(renderSvg(device, { ...options, src })));
     expect([a.info.width, a.info.height]).toEqual([b.info.width, b.info.height]);
@@ -49,7 +49,7 @@ describe("frame", () => {
   });
 
   it("is transparent outside the device and solid inside it", async () => {
-    const out = await frame({ input: shot(1206, 2622) });
+    const out = await frame({ input: shot(1206, 2622), device: device.id });
     const { data, info } = await pixels(out);
     expect(data[3]).toBe(0);
     const { body } = layout(device);
@@ -60,12 +60,12 @@ describe("frame", () => {
 
   it("leaves no seam between screenshot and border on any background", async () => {
     const white = png(`<svg xmlns="http://www.w3.org/2000/svg" width="1206" height="2622"><rect width="1206" height="2622" fill="#fff"/></svg>`);
-    const { data, info } = await pixels(await frame({ input: white, background: "#ff0000", padding: 40 }));
+    const { data, info } = await pixels(await frame({ input: white, device: device.id, background: "#ff0000", padding: 40 }));
     const { body } = layout(device, { padding: 40 });
     // Everything from the middle of the metal edge inward, corners included.
     const inside = await pixels(
       png(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${info.width}" height="${info.height}"><path d="${squirclePath(body.x + 23, body.y + 23, body.width - 46, body.height - 46, device.body.cornerRadius - 23, 0.6, device.screenCornerRadius)}"/></svg>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${info.width}" height="${info.height}"><path d="${squirclePath(body.x + 23, body.y + 23, body.width - 46, body.height - 46, insetRadius(device.body.cornerRadius, 23), 0.6, device.screenCornerRadius)}"/></svg>`,
       ),
     );
     let red = 0;
@@ -76,7 +76,7 @@ describe("frame", () => {
   it("keeps the screenshot's pixels untouched", async () => {
     const input = shot(1206, 2622);
     const { screen } = layout(device);
-    expect(await at(await frame({ input }), screen.x + 600, screen.y + 1500)).toEqual(await at(input, 600, 1500));
+    expect(await at(await frame({ input, device: device.id }), screen.x + 600, screen.y + 1500)).toEqual(await at(input, 600, 1500));
   });
 
   it("reads JPEG and turns by EXIF", async () => {
@@ -92,6 +92,22 @@ describe("frame", () => {
 
   it("refuses a landscape request for a portrait shot", async () => {
     await expect(frame({ input: shot(1206, 2622), landscape: true })).rejects.toThrow(/portrait/);
+  });
+});
+
+describe("uneven corners", () => {
+  it.each([false, true])("masks each corner by its own radius (turned: %s)", async (turned) => {
+    const duo = getDevice("iphone-duo-outer")!;
+    const [w, h] = turned ? [2034, 1398] : [1398, 2034];
+    const white = png(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/></svg>`);
+    const out = await frame({ input: white, device: duo.id });
+    const { screen } = layout(duo, { landscape: turned });
+    const lit = async (right: boolean, bottom: boolean) =>
+      (await at(out, screen.x + (right ? w - 30 : 30), screen.y + (bottom ? h - 30 : 30)))[0]! > 200;
+    // The hinge edge has tight corners: left when upright, bottom when turned.
+    expect([await lit(false, false), await lit(true, false), await lit(true, true), await lit(false, true)]).toEqual(
+      turned ? [false, false, true, true] : [true, false, false, true],
+    );
   });
 });
 

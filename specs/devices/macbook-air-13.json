@@ -1,0 +1,123 @@
+{
+  "id": "macbook-air-13",
+  "displayName": "MacBook Air 13\"",
+  "platform": "macos",
+  "year": 2026,
+  "screen": { "width": 2560, "height": 1664 },
+  "screenshotSizes": [
+    { "width": 2940, "height": 1912 }
+  ],
+  "body": {
+    "width": 2682,
+    "height": 1811,
+    "cornerRadius": [
+      81,
+      81,
+      14,
+      14
+    ]
+  },
+  "screenInset": { "top": 61, "right": 61, "bottom": 86, "left": 61 },
+  "screenCornerRadius": [
+    20,
+    20,
+    0,
+    0
+  ],
+  "rim": 7,
+  "cornerSmoothing": 0.6,
+  "bezelColor": "#050506",
+  "cutout": { "type": "notch", "width": 352, "height": 64, "cornerRadius": 18 },
+  "buttons": [],
+  "stand": { "type": "laptop", "width": 3138, "height": 57 },
+  "finishes": [
+    {
+      "id": "sky-blue",
+      "label": "Sky Blue",
+      "bodyColor": "#c3d1dc",
+      "edgeGradient": [
+        { "at": 0, "color": "#7f909e" },
+        { "at": 0.14, "color": "#b0c0cd" },
+        { "at": 0.4, "color": "#e3edf4" },
+        { "at": 0.75, "color": "#c0ced9" },
+        { "at": 1, "color": "#738391" }
+      ]
+    },
+    {
+      "id": "silver",
+      "label": "Silver",
+      "bodyColor": "#d8d9db",
+      "edgeGradient": [
+        { "at": 0, "color": "#8f9195" },
+        { "at": 0.14, "color": "#c9cacd" },
+        { "at": 0.4, "color": "#f1f1f2" },
+        { "at": 0.75, "color": "#dcdddf" },
+        { "at": 1, "color": "#7c7e82" }
+      ]
+    },
+    {
+      "id": "starlight",
+      "label": "Starlight",
+      "bodyColor": "#e3dccf",
+      "edgeGradient": [
+        { "at": 0, "color": "#978f81" },
+        { "at": 0.14, "color": "#cfc7b9" },
+        { "at": 0.4, "color": "#f8f2e6" },
+        { "at": 0.75, "color": "#dfd7ca" },
+        { "at": 1, "color": "#8a8275" }
+      ]
+    },
+    {
+      "id": "midnight",
+      "label": "Midnight",
+      "bodyColor": "#2e3642",
+      "edgeGradient": [
+        { "at": 0, "color": "#12161d" },
+        { "at": 0.14, "color": "#2e3642" },
+        { "at": 0.4, "color": "#616d7e" },
+        { "at": 0.75, "color": "#39424f" },
+        { "at": 1, "color": "#0e1217" }
+      ]
+    }
+  ],
+  "aliases": [
+    "macbook-air",
+    "macbook-air-13-inch",
+    "macbook-air-m5"
+  ],
+  "sources": [
+    "https://www.apple.com/macbook-air/specs/",
+    "https://discussions.apple.com/thread/256083056"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": false,
+  "unverified": [
+    { "field": "body.cornerRadius", "note": "Not published. Chosen by eye." },
+    {
+      "field": "screenCornerRadius",
+      "note": "Apple states the top corners are rounded but not how much. Chosen by eye."
+    },
+    {
+      "field": "screenInset",
+      "note": "The horizontal total is derived from Apple's width (304.1 mm) and the panel at 224 ppi. Top is assumed equal to the sides and bottom was chosen by eye."
+    },
+    {
+      "field": "rim",
+      "note": "Not published. The split between metal edge and black border was chosen by eye."
+    },
+    { "field": "cornerSmoothing", "note": "Not published. Chosen by eye." },
+    { "field": "cutout", "note": "The notch's size is not published. Chosen by eye." },
+    {
+      "field": "stand",
+      "note": "A flat suggestion of the base, wider than the lid as seen in perspective. Not to scale."
+    },
+    {
+      "field": "screenshotSizes",
+      "note": "2940 x 1912 is the default scaled mode owners report for earlier 13-inch models. Not confirmed for this one."
+    },
+    {
+      "field": "finishes.colors",
+      "note": "Finish names are from Apple. The hex values are original approximations."
+    }
+  ]
+}

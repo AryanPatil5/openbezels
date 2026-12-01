@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { corners } from "./render/squircle.js";
 
 /**
  * Every length is in native screen pixels. The origin is the top-left of the
@@ -12,6 +13,9 @@ const px = z.number().nonnegative();
 /** Whole pixels, so the screenshot lands on the pixel grid. */
 const ipx = z.number().int().nonnegative();
 const size = z.number().positive();
+
+/** One radius, or top-left, top-right, bottom-right, bottom-left. */
+const radius = z.union([px, z.tuple([px, px, px, px])]);
 
 export const cutoutSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("none") }),
@@ -63,10 +67,12 @@ export const deviceSchema = z
     platform: z.enum(["ios", "ipados", "macos", "watchos", "android", "generic"]),
     year: z.number().int().min(2007).max(2100),
     screen: z.strictObject({ width: z.number().int().positive(), height: z.number().int().positive() }),
-    body: z.strictObject({ width: size, height: size, cornerRadius: px }),
+    /** Other screenshot sizes the device takes, such as a Mac's scaled modes. */
+    screenshotSizes: z.array(z.strictObject({ width: size, height: size })).optional(),
+    body: z.strictObject({ width: size, height: size, cornerRadius: radius }),
     /** Distance from the body edge to the screen. */
     screenInset: z.strictObject({ top: ipx, right: ipx, bottom: ipx, left: ipx }),
-    screenCornerRadius: px,
+    screenCornerRadius: radius,
     /** Width of the visible metal edge. The rest of the inset is black border. */
     rim: px,
     /** 0 is a circular arc, 1 is the smoothest continuous corner. */
@@ -105,9 +111,14 @@ export const deviceSchema = z
     });
     d.buttons.forEach((b, i) => {
       const span = b.side === "left" || b.side === "right" ? d.body.height : d.body.width;
-      const r = d.body.cornerRadius;
-      if (b.offset < r || b.offset + b.length > span - r)
+      const [tl, tr, br, bl] = corners(d.body.cornerRadius);
+      const [start, end] = { left: [tl, bl], right: [tr, br], top: [tl, tr], bottom: [bl, br] }[b.side] as [number, number];
+      if (b.offset < start || b.offset + b.length > span - end)
         fail(["buttons", i], "button runs into a corner or past the body");
+    });
+    d.screenshotSizes?.forEach((s, i) => {
+      if (Math.abs(s.width / s.height / (d.screen.width / d.screen.height) - 1) > 0.01)
+        fail(["screenshotSizes", i], "must have the screen's aspect ratio");
     });
     const c = d.cutout;
     const cutoutBox =

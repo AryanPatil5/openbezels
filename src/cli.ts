@@ -23,18 +23,17 @@ function table(rows: string[][]): string {
 function detectionNotes(outcomes: Outcome[], chosen: boolean): string[] {
   if (chosen) return [];
   const notes = new Map<string, string>();
-  for (const { detection } of outcomes) {
+  for (const { detection, shot } of outcomes) {
     if (!detection) continue;
-    const { device, match, candidates, landscape } = detection;
-    const { width, height } = device.screen;
-    const size = landscape ? `${height} x ${width}` : `${width} x ${height}`;
+    const { device, match, candidates } = detection;
+    const size = `${shot.width} x ${shot.height}`;
     if (match === "generic") notes.set(size, `${size} matches no known device. Used ${device.id}.`);
     else if (candidates.length > 1)
       notes.set(
         size,
         `${size} matches ${candidates.map((d) => d.id).join(", ")}. Used the newest, ${device.id}. Pick another with --device.`,
       );
-    else notes.set(size, `${size} is ${device.displayName}.`);
+    else notes.set(size, `${size} matches ${device.displayName}.`);
   }
   return [...notes.values()];
 }

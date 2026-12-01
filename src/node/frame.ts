@@ -20,6 +20,8 @@ export interface FrameOptions extends GenericOptions {
 export interface Framed {
   png: Buffer;
   detection: Detection;
+  /** Size of the screenshot as displayed. */
+  shot: { width: number; height: number };
 }
 
 const defaultCompositor = new Compositor();
@@ -45,7 +47,7 @@ export async function frameDetailed(options: FrameOptions, compositor = defaultC
     ...(padding !== undefined && { padding }),
     ...(shadow !== undefined && { shadow }),
   };
-  return { png: await compositor.composite(input, detection.device, render), detection };
+  return { png: await compositor.composite(input, detection.device, render), detection, shot: { width, height } };
 }
 
 /** Screenshot in, framed PNG out. */

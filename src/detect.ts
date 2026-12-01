@@ -25,6 +25,12 @@ export function getDevice(name: string): Device | undefined {
   return DEVICES.find((d) => d.id === k || d.aliases.includes(k) || key(d.displayName) === k);
 }
 
+/** Phones and tablets turn. Macs and watches are always shown one way up. */
+export const canTurn = (device: Device): boolean =>
+  device.platform === "generic"
+    ? isGenericId(device.id) && genericTurns(device.id)
+    : device.platform !== "macos" && device.platform !== "watchos";
+
 /** Whether a screenshot of this size was taken with the device on its side. */
 const turnedFor = (device: Device, width: number, height: number) =>
   width !== height && width > height !== device.screen.width > device.screen.height;
@@ -37,7 +43,11 @@ export function detectDevice(
   if (!(width > 0 && height > 0)) throw new Error(`Not a screenshot size: ${width} x ${height}`);
   const { devices = DEVICES, ...generic } = options;
   const candidates = devices
-    .filter(({ screen: s }) => (s.width === width && s.height === height) || (s.width === height && s.height === width))
+    .filter((d) =>
+      [d.screen, ...(d.screenshotSizes ?? [])].some(
+        (s) => (s.width === width && s.height === height) || (canTurn(d) && s.width === height && s.height === width),
+      ),
+    )
     .sort(byNewest);
   const best = candidates[0];
   if (best) return { device: best, landscape: turnedFor(best, width, height), match: "exact", candidates };
@@ -65,7 +75,7 @@ export function fitDevice(name: string, width: number, height: number, generic: 
     const known = [...DEVICES.map((d) => d.id), ...GENERIC_IDS];
     throw new Error(`Unknown device "${name}". Available: ${known.join(", ")}`);
   }
-  const landscape = turnedFor(device, width, height);
+  const landscape = canTurn(device) && turnedFor(device, width, height);
   const [w, h] = landscape ? [device.screen.height, device.screen.width] : [device.screen.width, device.screen.height];
   // Scaled-down shots are fine. Stretching one to a different shape is not.
   if (Math.abs(width / height / (w / h) - 1) > 0.01)

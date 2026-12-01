@@ -1,0 +1,130 @@
+{
+  "id": "apple-watch-series-12-46mm",
+  "displayName": "Apple Watch Series 12 46mm",
+  "platform": "watchos",
+  "year": 2026,
+  "screen": { "width": 416, "height": 496 },
+  "body": { "width": 512, "height": 590, "cornerRadius": 147 },
+  "screenInset": { "top": 47, "right": 48, "bottom": 47, "left": 48 },
+  "screenCornerRadius": 100,
+  "rim": 13,
+  "cornerSmoothing": 0.6,
+  "bezelColor": "#050506",
+  "cutout": { "type": "none" },
+  "buttons": [
+    { "side": "right", "offset": 168, "length": 92, "protrusion": 15 },
+    { "side": "right", "offset": 322, "length": 112, "protrusion": 3 }
+  ],
+  "finishes": [
+    {
+      "id": "black",
+      "label": "Black",
+      "bodyColor": "#2a2a2c",
+      "edgeGradient": [
+        { "at": 0, "color": "#0e0e10" },
+        { "at": 0.14, "color": "#2a2a2c" },
+        { "at": 0.4, "color": "#626267" },
+        { "at": 0.75, "color": "#38383b" },
+        { "at": 1, "color": "#0b0b0c" }
+      ]
+    },
+    {
+      "id": "space-gray",
+      "label": "Space Gray",
+      "bodyColor": "#6b6c70",
+      "edgeGradient": [
+        { "at": 0, "color": "#38393c" },
+        { "at": 0.14, "color": "#616266" },
+        { "at": 0.4, "color": "#98999e" },
+        { "at": 0.75, "color": "#707175" },
+        { "at": 1, "color": "#303134" }
+      ]
+    },
+    {
+      "id": "light-gold",
+      "label": "Light Gold",
+      "bodyColor": "#e2d1ae",
+      "edgeGradient": [
+        { "at": 0, "color": "#9a8761" },
+        { "at": 0.14, "color": "#cbb88f" },
+        { "at": 0.4, "color": "#f6e9cd" },
+        { "at": 0.75, "color": "#dccaa5" },
+        { "at": 1, "color": "#8b7954" }
+      ]
+    },
+    {
+      "id": "dark-bronze",
+      "label": "Dark Bronze",
+      "bodyColor": "#6b5646",
+      "edgeGradient": [
+        { "at": 0, "color": "#3a2c22" },
+        { "at": 0.14, "color": "#604c3d" },
+        { "at": 0.4, "color": "#9c8371" },
+        { "at": 0.75, "color": "#75604f" },
+        { "at": 1, "color": "#32251c" }
+      ]
+    },
+    {
+      "id": "natural",
+      "label": "Natural titanium",
+      "bodyColor": "#bdb5a8",
+      "edgeGradient": [
+        { "at": 0, "color": "#777065" },
+        { "at": 0.14, "color": "#a9a194" },
+        { "at": 0.4, "color": "#ded7cb" },
+        { "at": 0.75, "color": "#bab2a5" },
+        { "at": 1, "color": "#6c655b" }
+      ]
+    },
+    {
+      "id": "radiant-gold",
+      "label": "Radiant Gold titanium",
+      "bodyColor": "#e0c48e",
+      "edgeGradient": [
+        { "at": 0, "color": "#96793f" },
+        { "at": 0.14, "color": "#cab078" },
+        { "at": 0.4, "color": "#f7e2b5" },
+        { "at": 0.75, "color": "#dcc08a" },
+        { "at": 1, "color": "#886d37" }
+      ]
+    }
+  ],
+  "aliases": [
+    "apple-watch",
+    "apple-watch-series-12",
+    "watch-series-12"
+  ],
+  "sources": [
+    "https://www.apple.com/apple-watch-series-12/specs/",
+    "https://github.com/aryansbtloe/apple-device-screen-specs"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": false,
+  "unverified": [
+    {
+      "field": "body.cornerRadius",
+      "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
+    },
+    {
+      "field": "screenInset",
+      "note": "Totals are derived from Apple's body size (40 x 46 mm) and panel size at 326 ppi, rounded to whole pixels. An even split per axis is assumed."
+    },
+    {
+      "field": "rim",
+      "note": "Not published. The split between metal edge and black border was chosen by eye."
+    },
+    { "field": "cornerSmoothing", "note": "Not published. Chosen by eye." },
+    {
+      "field": "buttons",
+      "note": "That it has a Digital Crown and side button is documented. Offsets and lengths were chosen by eye."
+    },
+    {
+      "field": "screenCornerRadius",
+      "note": "50 pt (100 px) from an open dataset. Apple does not publish it."
+    },
+    {
+      "field": "finishes.colors",
+      "note": "Finish names are from Apple. The hex values are original approximations."
+    }
+  ]
+}

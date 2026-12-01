@@ -1,0 +1,105 @@
+{
+  "id": "ipad-air-13",
+  "displayName": "iPad Air 13\"",
+  "platform": "ipados",
+  "year": 2026,
+  "screen": { "width": 2048, "height": 2732 },
+  "body": { "width": 2234, "height": 2916, "cornerRadius": 128 },
+  "screenInset": { "top": 92, "right": 93, "bottom": 92, "left": 93 },
+  "screenCornerRadius": 36,
+  "rim": 10,
+  "cornerSmoothing": 0.6,
+  "bezelColor": "#050506",
+  "cutout": { "type": "none" },
+  "buttons": [
+    { "side": "top", "offset": 1844, "length": 150, "protrusion": 5 },
+    { "side": "right", "offset": 196, "length": 122, "protrusion": 5 },
+    { "side": "right", "offset": 346, "length": 122, "protrusion": 5 }
+  ],
+  "finishes": [
+    {
+      "id": "space-gray",
+      "label": "Space Gray",
+      "bodyColor": "#6b6c70",
+      "edgeGradient": [
+        { "at": 0, "color": "#38393c" },
+        { "at": 0.14, "color": "#616266" },
+        { "at": 0.4, "color": "#98999e" },
+        { "at": 0.75, "color": "#707175" },
+        { "at": 1, "color": "#303134" }
+      ]
+    },
+    {
+      "id": "starlight",
+      "label": "Starlight",
+      "bodyColor": "#e3dccf",
+      "edgeGradient": [
+        { "at": 0, "color": "#978f81" },
+        { "at": 0.14, "color": "#cfc7b9" },
+        { "at": 0.4, "color": "#f8f2e6" },
+        { "at": 0.75, "color": "#dfd7ca" },
+        { "at": 1, "color": "#8a8275" }
+      ]
+    },
+    {
+      "id": "blue",
+      "label": "Blue",
+      "bodyColor": "#a8bdd2",
+      "edgeGradient": [
+        { "at": 0, "color": "#65798d" },
+        { "at": 0.14, "color": "#94aabf" },
+        { "at": 0.4, "color": "#d3e1ee" },
+        { "at": 0.75, "color": "#a5bacf" },
+        { "at": 1, "color": "#5b6f82" }
+      ]
+    },
+    {
+      "id": "purple",
+      "label": "Purple",
+      "bodyColor": "#c3bcd6",
+      "edgeGradient": [
+        { "at": 0, "color": "#7f7894" },
+        { "at": 0.14, "color": "#b1aac5" },
+        { "at": 0.4, "color": "#e3ddf1" },
+        { "at": 0.75, "color": "#c0b9d3" },
+        { "at": 1, "color": "#746d88" }
+      ]
+    }
+  ],
+  "aliases": [
+    "ipad-air-13-inch",
+    "ipad-air-m4-13",
+    "ipad-air-13-m4",
+    "ipad-air"
+  ],
+  "sources": [
+    "https://www.apple.com/ipad-air/specs/",
+    "https://github.com/kylebshr/ScreenCorners",
+    "https://github.com/aryansbtloe/apple-device-screen-specs"
+  ],
+  "checkedAt": "2026-12-01",
+  "verified": false,
+  "unverified": [
+    {
+      "field": "body.cornerRadius",
+      "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
+    },
+    {
+      "field": "screenInset",
+      "note": "Totals are derived from Apple's body size (214.9 x 280.6 mm) and panel size at 264 ppi, rounded to whole pixels. An even split per axis is assumed."
+    },
+    {
+      "field": "rim",
+      "note": "Not published. The split between metal edge and black border was chosen by eye."
+    },
+    { "field": "cornerSmoothing", "note": "Not published. Chosen by eye." },
+    {
+      "field": "buttons",
+      "note": "Apple documents which edges they are on. Offsets and lengths are not published and were chosen by eye."
+    },
+    {
+      "field": "finishes.colors",
+      "note": "Finish names are from Apple. The hex values are original approximations."
+    }
+  ]
+}

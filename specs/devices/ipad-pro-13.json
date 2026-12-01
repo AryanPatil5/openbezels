@@ -49,7 +49,8 @@
   ],
   "sources": [
     "https://www.apple.com/ipad-pro/specs/",
-    "https://pub.dev/packages/device_geometry"
+    "https://pub.dev/packages/device_geometry",
+    "https://screens.guide/"
   ],
   "checkedAt": "2026-12-01",
   "verified": false,
@@ -57,10 +58,6 @@
     {
       "field": "body.cornerRadius",
       "note": "Not published. Derived as the screen corner radius plus the border so the two curves stay concentric."
-    },
-    {
-      "field": "screenCornerRadius",
-      "note": "30 pt (60 px) from the device_geometry package. Apple does not publish it."
     },
     {
       "field": "screenInset",

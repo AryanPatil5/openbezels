@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 import sharp from "sharp";
-import { listDevices } from "../src/detect.js";
+import { canTurn, listDevices } from "../src/detect.js";
 import { frame } from "../src/node/frame.js";
 import { sampleScreen } from "./sample-screen.js";
 
@@ -24,7 +24,7 @@ for (const device of listDevices()) {
       frame({ input: shot, device: device.id, finish: f.id, padding: 80 }),
     ]),
     ["shadow", frame({ input: shot, device: device.id, shadow: true, background: "gradient" })],
-    ["landscape", frame({ input: turned, device: device.id, padding: 80 })],
+    ...(canTurn(device) ? [["turned", frame({ input: turned, device: device.id, padding: 80 })] as [string, Promise<Buffer>]] : []),
   ];
   const cells: Buffer[] = [];
   rows.push(cells);
