@@ -1,7 +1,7 @@
 import type { Device } from "../schema.js";
 import { detectDevice, fitDevice, type Detection } from "../detect.js";
 import type { GenericOptions } from "../generic.js";
-import { getFinish } from "../render/svg.js";
+import { finishFor, getFinish } from "../render/svg.js";
 import { Compositor, imageSize, type CompositeOptions } from "./raster.js";
 
 export interface FrameOptions extends GenericOptions {
@@ -9,7 +9,10 @@ export interface FrameOptions extends GenericOptions {
   input: string | Buffer;
   /** Device id, alias or name. Detected from the screenshot's size when left out. */
   device?: string;
-  finish?: string;
+  /** Devices to choose first when several share a resolution. */
+  devices?: readonly string[];
+  /** One finish, or a finish per device id. */
+  finish?: string | Readonly<Record<string, string>>;
   background?: string;
   padding?: number;
   shadow?: boolean;
@@ -28,19 +31,20 @@ export interface Framed {
 const defaultCompositor = new Compositor();
 
 export async function frameDetailed(options: FrameOptions, compositor = defaultCompositor): Promise<Framed> {
-  const { input, device: name, finish, background, padding, shadow, landscape, style, radius, cutout, url } = options;
+  const { input, device: name, devices, finish: choice, background, padding, shadow, landscape, style, radius, cutout, url } = options;
   const { width, height } = await imageSize(input);
   const generic = {
     ...(radius !== undefined && { radius }),
     ...(cutout !== undefined && { cutout }),
     ...(url !== undefined && { url }),
   };
-  const detection = name ? fitDevice(name, width, height, generic) : detectDevice(width, height, generic);
+  const detection = name ? fitDevice(name, width, height, generic) : detectDevice(width, height, { ...generic, ...(devices && { prefer: devices }) });
   if (landscape !== undefined && width !== height && landscape !== width > height)
     throw new Error(
       `The screenshot is ${width > height ? "landscape" : "portrait"} (${width} x ${height}), but ` +
         `${landscape ? "landscape" : "portrait"} was asked for. Frames never turn the screenshot itself.`,
     );
+  const finish = finishFor(detection.device, choice);
   getFinish(detection.device, finish);
   const render: CompositeOptions = {
     landscape: detection.landscape,

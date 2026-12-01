@@ -38,17 +38,25 @@ const turnedFor = (device: Device, width: number, height: number) =>
 export function detectDevice(
   width: number,
   height: number,
-  options: GenericOptions & { devices?: readonly Device[] } = {},
+  options: GenericOptions & {
+    devices?: readonly Device[];
+    /** Ids to choose first when several devices share the resolution. */
+    prefer?: readonly string[];
+  } = {},
 ): Detection {
   if (!(width > 0 && height > 0)) throw new Error(`Not a screenshot size: ${width} x ${height}`);
-  const { devices = DEVICES, ...generic } = options;
+  const { devices = DEVICES, prefer = [], ...generic } = options;
+  const rank = (d: Device) => {
+    const i = prefer.findIndex((name) => getDevice(name)?.id === d.id);
+    return i === -1 ? prefer.length : i;
+  };
   const candidates = devices
     .filter((d) =>
       [d.screen, ...(d.screenshotSizes ?? [])].some(
         (s) => (s.width === width && s.height === height) || (canTurn(d) && s.width === height && s.height === width),
       ),
     )
-    .sort(byNewest);
+    .sort((a, b) => rank(a) - rank(b) || byNewest(a, b));
   const best = candidates[0];
   if (best) return { device: best, landscape: turnedFor(best, width, height), match: "exact", candidates };
   const id = closestGeneric(width, height);

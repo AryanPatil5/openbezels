@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "input": {
+      "default": "./screenshots",
+      "type": "string"
+    },
+    "out": {
+      "type": "string"
+    },
+    "device": {
+      "type": "string"
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "finish": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "style": {
+      "type": "string",
+      "enum": [
+        "device",
+        "frameless"
+      ]
+    },
+    "padding": {
+      "type": "number",
+      "minimum": 0
+    },
+    "shadow": {
+      "type": "boolean"
+    },
+    "radius": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cutout": {
+      "type": "string",
+      "enum": [
+        "none",
+        "island",
+        "punch-hole",
+        "notch"
+      ]
+    },
+    "url": {
+      "type": "string"
+    },
+    "store": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "titleFont": {
+      "type": "string"
+    },
+    "titleColor": {
+      "type": "string"
+    },
+    "titleSize": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "title": {
+      "type": "string"
+    },
+    "titles": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "background": {
+      "type": "string"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "titles": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "background": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -4,7 +4,7 @@ import { Resvg } from "@resvg/resvg-js";
 import sharp, { type Sharp } from "sharp";
 import { detectDevice, fitDevice } from "../detect.js";
 import { genericDevice, genericTurns, type GenericId, type GenericOptions } from "../generic.js";
-import { layout } from "../render/svg.js";
+import { finishFor, layout } from "../render/svg.js";
 import { storeLayout, type TitleOptions } from "../render/store.js";
 import type { Device } from "../schema.js";
 import { canvasSize, describe, selectTargets, suits, type StoreTarget } from "../store/targets.js";
@@ -20,12 +20,19 @@ export interface StoreOptions extends GenericOptions {
   /** Target ids, `all`, `appstore` or `play`. */
   store: string | readonly string[];
   device?: string;
-  finish?: string;
+  /** Devices to choose first when several share a resolution. */
+  devices?: readonly string[];
+  /** One finish, or a finish per device id. */
+  finish?: string | Readonly<Record<string, string>>;
+  /** Folder to put under each target, for a run that covers one locale. */
+  locale?: string;
   style?: "device" | "frameless";
   background?: string;
   padding?: number;
   shadow?: boolean;
   title?: string | TitleOptions;
+  /** Headlines by file name, with or without its extension. */
+  titles?: Readonly<Record<string, string>>;
 }
 
 export interface StoreFile {
@@ -103,7 +110,7 @@ export class StoreRenderer {
     target: StoreTarget,
     device: Device,
     landscape: boolean,
-    options: Omit<StoreOptions, "input" | "out" | "store" | "device">,
+    options: Omit<StoreOptions, "input" | "out" | "store" | "device" | "devices" | "finish" | "locale" | "titles"> & { finish?: string },
   ): Promise<{ bytes: Buffer; ext: string }> {
     const shot = await imageSize(input);
     const size = canvasSize(target, shot);
@@ -153,7 +160,7 @@ export class StoreRenderer {
 
 /** Frame a screenshot or a folder of them for every chosen store size. */
 export async function exportStore(options: StoreOptions): Promise<StoreResult> {
-  const { input, out, store, device: name, ...rest } = options;
+  const { input, out, store, device: name, devices, finish: choice, locale = "", titles, ...rest } = options;
   const { targets, stores, named } = selectTargets(store);
   const notes = new Set<string>();
   const errors: StoreResult["errors"] = [];
@@ -170,7 +177,7 @@ export async function exportStore(options: StoreOptions): Promise<StoreResult> {
     jobs.map(async (job) => {
       try {
         const size = await imageSize(job.input);
-        const found = name ? fitDevice(name, size.width, size.height, generic) : detectDevice(size.width, size.height, generic);
+        const found = name ? fitDevice(name, size.width, size.height, generic) : detectDevice(size.width, size.height, { ...generic, ...(devices && { prefer: devices }) });
         return { job, size, found };
       } catch (e) {
         errors.push({ input: job.input, error: e instanceof Error ? e : new Error(String(e)) });
@@ -179,7 +186,7 @@ export async function exportStore(options: StoreOptions): Promise<StoreResult> {
     }),
   );
 
-  interface Task { job: (typeof jobs)[number]; target: StoreTarget; device: Device; landscape: boolean; options: typeof rest }
+  interface Task { job: (typeof jobs)[number]; target: StoreTarget; device: Device; landscape: boolean; options: typeof rest & { finish?: string } }
   const tasks: Task[] = [];
   const perFolder = new Map<string, number>();
   for (const target of targets) {
@@ -198,19 +205,27 @@ export async function exportStore(options: StoreOptions): Promise<StoreResult> {
         if (target.forms.includes(mine.form)) other = mine.platform;
         continue;
       }
-      const folder = path.join(target.folder, path.dirname(path.relative(out, job.output)));
+      const folder = path.join(target.folder, locale, path.dirname(path.relative(out, job.output)));
       const count = (perFolder.get(folder) ?? 0) + 1;
       if (target.maxCount === 1 && count > 1) continue;
       perFolder.set(folder, count);
       taken++;
 
       let { device, landscape } = found;
-      let own = rest;
+      const base = path.basename(job.input);
+      const line = titles?.[base] ?? titles?.[path.parse(base).name];
+      const shared = typeof rest.title === "string" ? { text: rest.title } : rest.title;
+      const finish = finishFor(device, choice);
+      let own: Task["options"] = {
+        ...rest,
+        ...(line !== undefined && { title: { ...shared, text: line } }),
+        ...(finish !== undefined && { finish }),
+      };
       if (foreign && !name && (options.style ?? target.style) === "device" && mine.form !== "watch") {
         const id = (mine.form.startsWith("foldable") ? "generic-tablet" : `generic-${mine.form}`) as GenericId;
         device = genericDevice(id, size.width, size.height, generic);
         landscape = genericTurns(id) && size.width > size.height;
-        const { finish: _f, ...plain } = rest;
+        const { finish: _f, ...plain } = own;
         own = plain;
         notes.add(`${target.label}: ${found.device.displayName} screenshots got a ${device.displayName.toLowerCase()} frame. Choose another with --device.`);
       }
@@ -218,8 +233,9 @@ export async function exportStore(options: StoreOptions): Promise<StoreResult> {
     }
     const style = options.style ?? target.style;
     if (taken) {
-      if (options.title && style === "fill") notes.add(`${target.label}: uses the bare screenshot, so the title is left out.`);
-      else if (options.title && target.warnings?.title) notes.add(`${target.label}: ${target.warnings.title}`);
+      const titled = Boolean((typeof options.title === "string" ? options.title : options.title?.text) || titles);
+      if (titled && style === "fill") notes.add(`${target.label}: uses the bare screenshot, so the title is left out.`);
+      else if (titled && target.warnings?.title) notes.add(`${target.label}: ${target.warnings.title}`);
       if (style === "device" && target.warnings?.device) notes.add(`${target.label}: ${target.warnings.device}`);
     } else if (named.has(target.id)) errors.push({ input, target, error: new Error(`No screenshot suits ${target.label}.`) });
     else if (other)
@@ -236,7 +252,7 @@ export async function exportStore(options: StoreOptions): Promise<StoreResult> {
       const { bytes, ext } = await renderer.render(job.input, target, device, landscape, own);
       await validateStoreImage(bytes, target);
       const relative = path.relative(out, job.output).replace(/\.png$/i, `.${ext}`);
-      const output = path.join(out, target.folder, relative);
+      const output = path.join(out, target.folder, locale, relative);
       await mkdir(path.dirname(output), { recursive: true });
       await writeFile(output, bytes);
       files.push({ input: job.input, output, target, device });

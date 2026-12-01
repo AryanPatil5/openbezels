@@ -47,6 +47,13 @@ export function getFinish(device: Device, finishId?: string): Finish {
   );
 }
 
+/** The finish for one device out of a choice that may name several. */
+export function finishFor(device: Device, choice?: string | Readonly<Record<string, string>>): string | undefined {
+  if (choice === undefined || typeof choice === "string") return choice;
+  const names = new Set([device.id, ...device.aliases]);
+  return Object.entries(choice).find(([name]) => names.has(name.toLowerCase()))?.[1];
+}
+
 /** Color at `t` along ascending gradient stops. */
 function mixStops(stops: Finish["edgeGradient"], t: number): string {
   const after = stops.findIndex((s) => s.at >= t);

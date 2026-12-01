@@ -5,8 +5,12 @@ import { GENERIC_IDS, genericDevice, isGenericId } from "./generic.js";
 import { parseBackground } from "./render/background.js";
 import { getFinish } from "./render/svg.js";
 import type { Cutout } from "./schema.js";
-import { exportStore } from "./node/store.js";
+import { exportStore, type StoreResult } from "./node/store.js";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { listStoreTargets } from "./store/targets.js";
+import { CONFIG_FILE, loadConfig, runConfig } from "./node/config.js";
+import { exportFrameit, exportMasks } from "./node/export.js";
 import { planJobs, runJobs, type Outcome } from "./node/batch.js";
 import { VERSION } from "./version.js";
 
@@ -59,9 +63,21 @@ interface FrameFlags {
   cutout?: Cutout["type"];
 }
 
+function reportFrames(outcomes: Outcome[], chosen: boolean, started: number): void {
+  const seconds = ((performance.now() - started) / 1000).toFixed(1);
+  for (const note of detectionNotes(outcomes, chosen)) console.log(note);
+  const failed = outcomes.filter((o) => o.error);
+  for (const o of failed) console.error(`${o.input}: ${o.error!.message}`);
+  const done = outcomes.length - failed.length;
+  const only = done === 1 && outcomes.length === 1 ? ` → ${outcomes[0]!.output}` : "";
+  const tail = failed.length ? ` ${failed.length} failed.` : "";
+  if (done) console.log(`Framed ${done} screenshot${done === 1 ? "" : "s"}${only} in ${seconds}s.${tail}`);
+  if (failed.length) process.exitCode = 1;
+}
+
 async function runStore(input: string, flags: FrameFlags, started: number): Promise<void> {
   const { out = "store", store, title, titleFont, titleColor, titleSize, landscape: _l, ...rest } = flags;
-  const { files, errors, notes } = await exportStore({
+  const result = await exportStore({
     ...rest,
     input,
     out,
@@ -75,6 +91,10 @@ async function runStore(input: string, flags: FrameFlags, started: number): Prom
       },
     }),
   });
+  reportStore(result, out, started);
+}
+
+function reportStore({ files, errors, notes }: StoreResult, out: string, started: number): void {
   for (const note of notes) console.log(note);
   const folders = new Map<string, { count: number }>();
   for (const f of files) {
@@ -95,7 +115,28 @@ async function runStore(input: string, flags: FrameFlags, started: number): Prom
 const program = new Command("openbezels")
   .description("Device frames drawn in code. Frames screenshots in phones, tablets and computers.")
   .version(VERSION)
-  .showHelpAfterError("Run with --help to see the options.");
+  .showHelpAfterError("Run with --help to see the options.")
+  .option("-c, --config <file>", `run a config file (default: ${CONFIG_FILE} in this folder)`)
+  .argument("[unknown...]")
+  .usage("[options] [command]")
+  .action(async (unknown: string[], flags: { config?: string }) => {
+    if (unknown.length)
+      throw new Error(
+        existsSync(unknown[0]!)
+          ? `To frame it, run: openbezels frame ${unknown.join(" ")}`
+          : `Unknown command "${unknown[0]}". Run with --help to see them all.`,
+      );
+    const file = path.resolve(flags.config ?? CONFIG_FILE);
+    if (!flags.config && !existsSync(file)) {
+      console.log(`${program.helpInformation()}\nNo ${CONFIG_FILE} here. Start with: openbezels frame <screenshot or folder>`);
+      return;
+    }
+    const started = performance.now();
+    const config = await loadConfig(file);
+    const { out, frames, store } = await runConfig(config, path.dirname(file));
+    if (store) reportStore(store, path.relative(process.cwd(), out) || ".", started);
+    else reportFrames(frames, config.device !== undefined, started);
+  });
 
 program
   .command("frame")
@@ -138,17 +179,7 @@ program
       if (flags[flag] !== undefined) throw new Error("Titles are for store images. Add --store, such as --store all.");
     const jobs = await planJobs(input, out);
     const outcomes = await runJobs(jobs, { ...rest, ...(landscape && { landscape: true }) });
-    const seconds = ((performance.now() - started) / 1000).toFixed(1);
-
-    for (const note of detectionNotes(outcomes, name !== undefined)) console.log(note);
-    const failed = outcomes.filter((o) => o.error);
-    for (const o of failed) console.error(`${o.input}: ${o.error!.message}`);
-
-    const done = outcomes.length - failed.length;
-    const only = done === 1 && outcomes.length === 1 ? ` → ${outcomes[0]!.output}` : "";
-    const tail = failed.length ? ` ${failed.length} failed.` : "";
-    if (done) console.log(`Framed ${done} screenshot${done === 1 ? "" : "s"}${only} in ${seconds}s.${tail}`);
-    if (failed.length) process.exitCode = 1;
+    reportFrames(outcomes, name !== undefined, started);
   });
 
 program
@@ -172,6 +203,26 @@ program
     console.log(table([["DEVICE", "NAME", "SCREEN", "VERIFIED", "FINISHES"], ...rows, ...generics]));
     if (devices.some((d) => !d.verified))
       console.log(`\n"partly" means some measurements are not published. Each spec lists which.`);
+  });
+
+program
+  .command("export")
+  .description("write frames for fastlane frameit, or screen masks as JSON")
+  .option("--frameit <dir>", "PNG frames, masks and offsets.json for frameit")
+  .option("--masks <dir>", "one JSON file per device with its screen rectangle and corners")
+  .option("-d, --device <ids>", "only these devices, separated by commas")
+  .option("--force", "replace frames already in the frameit folder")
+  .action(async (flags: { frameit?: string; masks?: string; device?: string; force?: boolean }) => {
+    if (!flags.frameit && !flags.masks) throw new Error("Say what to export: --frameit <dir> or --masks <dir>.");
+    const only = flags.device && { devices: flags.device.split(",").map((d) => d.trim()) };
+    if (flags.frameit) {
+      const { files, devices } = await exportFrameit(flags.frameit, { ...only, ...(flags.force && { force: true }) });
+      console.log(`Wrote ${files.length} files to ${flags.frameit} for ${devices.join(", ")}.`);
+    }
+    if (flags.masks) {
+      const files = await exportMasks(flags.masks, only || {});
+      console.log(`Wrote ${files.length} mask${files.length === 1 ? "" : "s"} to ${flags.masks}.`);
+    }
   });
 
 program

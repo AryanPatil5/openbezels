@@ -1,6 +1,8 @@
 /** Bundle specs into src/generated so nothing reads files or runs zod at run time. */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { parseDevice } from "../src/schema.js";
+import { z } from "zod";
+import { configSchema } from "../src/node/config.js";
 import { parseTarget } from "../src/store/schema.js";
 
 const devices = readdirSync("specs/devices")
@@ -40,6 +42,7 @@ const files: Record<string, string> = {
     `// Generated from specs/stores by "pnpm gen". Do not edit.\n` +
     `import type { StoreTarget } from "../store/schema.js";\n\n` +
     `export const STORE_TARGETS: readonly StoreTarget[] = ${JSON.stringify(targets, null, 2)};\n`,
+  "schema/config.json": `${JSON.stringify(z.toJSONSchema(configSchema, { io: "input" }), null, 2)}\n`,
 };
 
 if (process.argv.includes("--check")) {
@@ -49,7 +52,7 @@ if (process.argv.includes("--check")) {
       process.exitCode = 1;
     }
 } else {
-  mkdirSync("src/generated", { recursive: true });
+  for (const dir of ["src/generated", "schema"]) mkdirSync(dir, { recursive: true });
   for (const [path, source] of Object.entries(files)) writeFileSync(path, source);
   console.log(`${devices.length} devices, ${targets.length} store targets`);
 }
