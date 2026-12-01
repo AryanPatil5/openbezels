@@ -80,5 +80,6 @@
     "react": {
       "optional": true
     }
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }

@@ -14,9 +14,25 @@ export interface TitleOptions {
   weight?: number;
 }
 
+export interface Label {
+  text: string;
+  /** Center of the line. */
+  x: number;
+  /** Baseline. */
+  y: number;
+  size: number;
+  font: string;
+  weight: number;
+  color: string;
+  letterSpacing: number;
+}
+
 export interface StoreLayout {
   /** Background and headline. */
   svg: string;
+  /** Background alone, for callers that draw the text themselves. */
+  backgroundSvg: string;
+  labels: Label[];
   /** Where the device has to fit. */
   area: { x: number; y: number; width: number; height: number };
   lines: string[];
@@ -109,7 +125,7 @@ export function storeLayout(
   const text = options.title?.text.trim();
   let area = { x: pad, y: pad, width: width - 2 * pad, height: height - 2 * pad };
   let lines: string[] = [];
-  let label = "";
+  let labels: Label[] = [];
   if (text) {
     const { font = "Inter", weight = 700, color = readableOn(background), size: largest = short * (beside ? 0.13 : 0.082) } = options.title!;
     if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) throw new Error(`Can't read title color "${color}". Use a hex color such as #111318.`);
@@ -138,19 +154,24 @@ export function storeLayout(
     const block = lead * lines.length;
     const x = beside ? pad * 1.5 + room / 2 : width / 2;
     const top = beside ? (height - block) / 2 : Math.max(pad, height * 0.045);
-    label = lines
-      .map(
-        (l, i) =>
-          `<text x="${fmt(x)}" y="${fmt(top + i * lead + size * 0.95)}" text-anchor="middle" font-family="${escapeXml(font)}, Inter" font-weight="${weight}" font-size="${fmt(size)}" letter-spacing="${fmt(size * -0.018)}" fill="${color}">${escapeXml(l)}</text>`,
-      )
-      .join("");
+    labels = lines.map((l, i) => ({ text: l, x, y: top + i * lead + size * 0.95, size, font, weight, color, letterSpacing: size * -0.018 }));
     area = beside
       ? { x: width * 0.5, y: pad * 0.6, width: width * 0.5 - pad, height: height - pad * 1.2 }
       : { x: pad, y: top + block + size * 0.55, width: width - 2 * pad, height: height - (top + block + size * 0.55) - pad };
     if (area.height < height * 0.25) throw new Error(`The title leaves no room for the screenshot on a ${width} x ${height} canvas.`);
   }
+  const draw = (body: string) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${bg.defs}</defs>${bg.rect}${body}</svg>`;
+  const spans = labels
+    .map(
+      (l) =>
+        `<text x="${fmt(l.x)}" y="${fmt(l.y)}" text-anchor="middle" font-family="${escapeXml(l.font)}, Inter" font-weight="${l.weight}" font-size="${fmt(l.size)}" letter-spacing="${fmt(l.letterSpacing)}" fill="${l.color}">${escapeXml(l.text)}</text>`,
+    )
+    .join("");
   return {
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${bg.defs}</defs>${bg.rect}${label}</svg>`,
+    svg: draw(spans),
+    backgroundSvg: draw(""),
+    labels,
     area,
     lines,
   };

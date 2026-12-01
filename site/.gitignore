@@ -1,0 +1,4 @@
+dist/
+.ssr/
+public/generated/
+node_modules/
