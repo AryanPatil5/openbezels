@@ -1,0 +1,71 @@
+name: openbezels
+description: Frame screenshots in code-drawn device frames and make App Store and Google Play images.
+author: Aryan Patil
+branding:
+  icon: smartphone
+  color: purple
+inputs:
+  screenshots:
+    description: Screenshot or folder of screenshots. Subfolders, such as locales, are kept.
+    required: true
+  device:
+    description: Device id. Detected from each screenshot's size when left out.
+  finish:
+    description: Device finish, such as silver.
+  style:
+    description: device or frameless.
+  stores:
+    description: Store targets (all, appstore, play, or ids separated by commas). Plain framed images when left out.
+  title:
+    description: Headline for store images.
+  background:
+    description: Hex color, "#hex,#hex" gradient, gradient or transparent.
+  padding:
+    description: Space around the device in px.
+  shadow:
+    description: Set to true for a soft shadow, or false to leave it out.
+  bezels:
+    description: Folder of your own bezel PNGs to use instead of drawn frames.
+  output:
+    description: Output folder.
+    default: framed
+  artifact:
+    description: Name of the uploaded artifact. Leave empty to skip uploading.
+    default: framed-screenshots
+  version:
+    description: openbezels version from npm.
+    default: latest
+outputs:
+  output:
+    description: Folder the images were written to.
+    value: ${{ steps.frame.outputs.output }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - id: frame
+      shell: bash
+      # Inputs reach the script as variables only, so none of them can run as code.
+      env:
+        OB_SCREENSHOTS: ${{ inputs.screenshots }}
+        OB_DEVICE: ${{ inputs.device }}
+        OB_FINISH: ${{ inputs.finish }}
+        OB_STYLE: ${{ inputs.style }}
+        OB_STORES: ${{ inputs.stores }}
+        OB_TITLE: ${{ inputs.title }}
+        OB_BACKGROUND: ${{ inputs.background }}
+        OB_PADDING: ${{ inputs.padding }}
+        OB_SHADOW: ${{ inputs.shadow }}
+        OB_BEZELS: ${{ inputs.bezels }}
+        OB_OUTPUT: ${{ inputs.output }}
+        OB_VERSION: ${{ inputs.version }}
+        OB_RUN: ${{ github.action_path }}/action/run.sh
+      run: bash "$OB_RUN"
+    - if: ${{ inputs.artifact != '' && !cancelled() && steps.frame.outputs.output != '' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact }}
+        path: ${{ steps.frame.outputs.output }}
+        if-no-files-found: error
