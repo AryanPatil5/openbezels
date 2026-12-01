@@ -12,10 +12,13 @@
     "gen": "tsx scripts/gen-devices.ts",
     "check:gen": "tsx scripts/gen-devices.ts --check",
     "build": "rm -rf dist && pnpm check:gen && tsc -p tsconfig.build.json && esbuild src/element.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/device-frame.js",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p site",
     "test": "vitest run",
     "preview": "tsx scripts/preview.ts",
-    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build"
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build",
+    "lint": "oxlint --deny-warnings src scripts test e2e site/src site/scripts",
+    "check:specs": "tsx scripts/check-specs.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
@@ -24,11 +27,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",
+    "oxlint": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.15",

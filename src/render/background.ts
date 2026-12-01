@@ -8,7 +8,7 @@ const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const PRESET = "linear-gradient(135deg, #6d8bff, #c9a7ff)";
 
 const expand = (hex: string) =>
-  (hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex).toLowerCase();
+  (hex.length === 4 ? `#${hex.slice(1).split("").map((c) => c + c).join("")}` : hex).toLowerCase();
 
 /**
  * Accepts `transparent`, a hex color, `gradient` for a built-in one, two or more

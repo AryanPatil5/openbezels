@@ -79,7 +79,7 @@ export async function runJobs(jobs: Job[], options: Omit<FrameOptions, "input">)
   const compositor = new Compositor();
   // Read the folder once for the whole batch.
   if (typeof options.bezels === "string") options = { ...options, bezels: new BezelFolder(options.bezels) };
-  const outcomes: Outcome[] = new Array(jobs.length);
+  const outcomes: Outcome[] = [];
   await pool(jobs, async (job, i) => {
     try {
       const { png, ...rest } = await frameDetailed({ ...options, input: job.input }, compositor);

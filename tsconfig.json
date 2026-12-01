@@ -23,6 +23,8 @@
   "include": [
     "src",
     "scripts",
-    "test"
+    "test",
+    "e2e",
+    "playwright.config.ts"
   ]
 }
