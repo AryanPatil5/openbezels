@@ -43,6 +43,9 @@ npx openbezels detect shot.png --device iphone-17-pro
 
 # Machine-readable output, for scripting
 npx openbezels frame ./screenshots --out ./framed --json
+
+# Frame a screen recording. Needs ffmpeg on the PATH; nothing closed-source ships with this package
+npx openbezels video recording.mp4 --device iphone-17-pro --finish silver
 ```
 
 | Option | |

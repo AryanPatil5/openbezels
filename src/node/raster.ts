@@ -41,6 +41,31 @@ function makeTemplate(device: Device, options: RenderOptions): Template {
 
 export type CompositeOptions = Omit<RenderOptions, "src" | "part" | "idPrefix">;
 
+export interface DeviceLayers {
+  width: number;
+  height: number;
+  screen: ReturnType<typeof layout>["screen"];
+  /** Everything behind the screenshot, as a canvas-sized PNG. */
+  under: Buffer;
+  /** Everything in front of the screenshot (bezel edges, cutout), as a canvas-sized PNG. */
+  over: Buffer;
+  /** The screen's rounded shape, as a screen-sized PNG (opaque inside, transparent outside). */
+  mask: Buffer;
+}
+
+const toPng = (raw: Raw) => sharp(raw.data, { raw: { width: raw.width, height: raw.height, channels: 4 } }).png().toBuffer();
+
+/**
+ * The static layers a screenshot is composited between, as real PNG files. Used
+ * where the screen content isn't a single raster Compositor can paste in memory,
+ * such as a video frame processed by ffmpeg.
+ */
+export async function renderLayers(device: Device, options: CompositeOptions): Promise<DeviceLayers> {
+  const template = makeTemplate(device, options);
+  const [under, over, mask] = await Promise.all([toPng(template.under), toPng(template.over), toPng(template.mask)]);
+  return { width: template.width, height: template.height, screen: template.screen, under, over, mask };
+}
+
 /** Frames screenshots, reusing the drawn frame for shots that share one. */
 export class Compositor {
   private readonly cache = new Map<string, Template>();

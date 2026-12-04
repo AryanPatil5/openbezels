@@ -13,6 +13,7 @@ import { CONFIG_FILE, loadConfig, runConfig } from "./node/config.js";
 import { exportFrameit, exportMasks } from "./node/export.js";
 import { planJobs, runJobs, type Outcome } from "./node/batch.js";
 import { imageSize } from "./node/raster.js";
+import { frameVideo } from "./node/video.js";
 import { VERSION } from "./version.js";
 
 const nonNegative = (text: string) => {
@@ -65,6 +66,21 @@ interface FrameFlags {
   titleFont?: string;
   titleColor?: string;
   titleSize?: number;
+  landscape?: boolean;
+  radius?: number;
+  cutout?: Cutout["type"];
+  json?: boolean;
+}
+
+interface VideoFlags {
+  device?: string;
+  finish?: string;
+  out?: string;
+  background?: string;
+  padding?: number;
+  shadow?: boolean;
+  style?: "device" | "frameless";
+  url?: string;
   landscape?: boolean;
   radius?: number;
   cutout?: Cutout["type"];
@@ -213,6 +229,52 @@ program
     const jobs = await planJobs(input, out);
     const outcomes = await runJobs(jobs, { ...rest, ...(landscape && { landscape: true }) });
     reportFrames(outcomes, name !== undefined, started, json);
+  });
+
+program
+  .command("video")
+  .description("frame a screen recording (mp4, mov, webm, ...). Needs ffmpeg on the PATH")
+  .argument("<input>", "video file")
+  .option("-d, --device <id>", "device to use (default: detected from the video size)")
+  .option("-f, --finish <id>", "device finish (default: the device's first)")
+  .option("-o, --out <path>", "output video file (default: <input>_framed.mp4)")
+  .option("-b, --background <value>", 'hex color, "#hex,#hex" gradient, or gradient')
+  .option("-p, --padding <px>", "space around the device", nonNegative)
+  .addOption(
+    new Option("-s, --style <style>", "draw the device, or only its rounded screen").choices(["device", "frameless"]),
+  )
+  .option("--shadow", "add a soft drop shadow (frameless has one already)")
+  .option("--no-shadow", "leave the shadow out")
+  .option("--landscape", "require a landscape recording")
+  .option("--radius <px>", "corner radius of a generic or frameless screen", nonNegative)
+  .addOption(
+    new Option("--cutout <type>", "cutout of a generic frame").choices(["none", "island", "punch-hole", "notch"]),
+  )
+  .option("--url <text>", "text in the address field of generic-browser")
+  .option("--json", "print a JSON summary instead of text")
+  .action(async (input: string, flags: VideoFlags) => {
+    const { out, landscape, json, device: name, background, ...rest } = flags;
+    parseBackground(background);
+    const device = name && !isGenericId(name) ? getDevice(name) : undefined;
+    if (name && !isGenericId(name) && !device) throw new Error(`Unknown device "${name}". Run "openbezels list" to see them all.`);
+    if (device) getFinish(device, flags.finish);
+
+    const { dir, name: base } = path.parse(input);
+    const output = out ?? path.join(dir, `${base}_framed.mp4`);
+    const { output: file, detection, info } = await frameVideo(input, output, {
+      ...rest,
+      ...(name !== undefined && { device: name }),
+      ...(background !== undefined && { background }),
+      ...(landscape && { landscape: true }),
+    });
+    if (json) {
+      console.log(JSON.stringify({ input, output: file, device: detection.device.id, match: detection.match, ...info }, null, 2));
+      return;
+    }
+    const size = `${info.width} x ${info.height}`;
+    const match = detection.match === "generic" ? `matches no known device. Used ${detection.device.id}.` : `matches ${detection.device.displayName}.`;
+    console.log(`${size} ${match}`);
+    console.log(`Wrote ${file}${info.duration ? ` (${info.duration.toFixed(1)}s)` : ""}.`);
   });
 
 program

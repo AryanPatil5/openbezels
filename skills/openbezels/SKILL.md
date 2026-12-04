@@ -22,6 +22,7 @@ Look in `screenshots/`, `fastlane/screenshots/`, `fastlane/metadata/android/`, o
 | Their own official bezels | add `--bezels <folder>` (they must supply the files) |
 | No device body | add `--style frameless` |
 | A website or desktop window | `--device generic-browser --url example.com`, or `--device generic-window` |
+| A screen recording framed | `npx openbezels video <file.mp4> --out framed.mp4` (needs `ffmpeg` on the PATH; say so if it's missing) |
 
 - Leave `--device` out to detect it. If the output says several devices match, ask which one, or use the one the user named: `--device iphone-17-pro`.
 - Finishes differ by device. Check ids with `npx openbezels list --json` before using `--finish`.
