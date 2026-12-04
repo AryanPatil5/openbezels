@@ -7,3 +7,4 @@ previews/*
 coverage/
 test-results/
 playwright-report/
+launch-assets/

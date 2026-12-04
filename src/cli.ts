@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command, InvalidArgumentError, Option } from "commander";
-import { getDevice, listDevices } from "./detect.js";
+import { detectDevice, fitDevice, getDevice, listDevices } from "./detect.js";
 import { GENERIC_IDS, genericDevice, isGenericId } from "./generic.js";
 import { parseBackground } from "./render/background.js";
 import { getFinish } from "./render/svg.js";
@@ -12,6 +12,7 @@ import { listStoreTargets } from "./store/targets.js";
 import { CONFIG_FILE, loadConfig, runConfig } from "./node/config.js";
 import { exportFrameit, exportMasks } from "./node/export.js";
 import { planJobs, runJobs, type Outcome } from "./node/batch.js";
+import { imageSize } from "./node/raster.js";
 import { VERSION } from "./version.js";
 
 const nonNegative = (text: string) => {
@@ -67,9 +68,33 @@ interface FrameFlags {
   landscape?: boolean;
   radius?: number;
   cutout?: Cutout["type"];
+  json?: boolean;
 }
 
-function reportFrames(outcomes: Outcome[], chosen: boolean, started: number): void {
+/** `outcomes` as plain data, for `--json` or the `detect` command. */
+function outcomeJson(o: Outcome) {
+  return {
+    input: o.input,
+    ...(o.error ?
+      { error: o.error.message }
+    : {
+        output: o.output,
+        device: o.detection.device.id,
+        displayName: o.detection.device.displayName,
+        match: o.detection.match,
+        landscape: o.detection.landscape,
+        candidates: o.detection.candidates.map((d) => d.id),
+        shot: o.shot,
+      }),
+  };
+}
+
+function reportFrames(outcomes: Outcome[], chosen: boolean, started: number, json?: boolean): void {
+  if (json) {
+    console.log(JSON.stringify(outcomes.map(outcomeJson), null, 2));
+    if (outcomes.some((o) => o.error)) process.exitCode = 1;
+    return;
+  }
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   for (const note of detectionNotes(outcomes, chosen)) console.log(note);
   const failed = outcomes.filter((o) => o.error);
@@ -82,7 +107,7 @@ function reportFrames(outcomes: Outcome[], chosen: boolean, started: number): vo
 }
 
 async function runStore(input: string, flags: FrameFlags, started: number): Promise<void> {
-  const { out = "store", store, title, titleFont, titleColor, titleSize, landscape: _l, ...rest } = flags;
+  const { out = "store", store, title, titleFont, titleColor, titleSize, landscape: _l, json: _j, ...rest } = flags;
   const result = await exportStore({
     ...rest,
     input,
@@ -170,8 +195,9 @@ program
   .option("--title-color <hex>", "headline color (default: whichever reads best)")
   .option("--title-size <px>", "largest headline size", nonNegative)
   .option("--url <text>", "text in the address field of generic-browser")
+  .option("--json", "print a JSON summary instead of text (frame only, not --store)")
   .action(async (input: string, flags: FrameFlags) => {
-    const { out, landscape, ...rest } = flags;
+    const { out, landscape, json, ...rest } = flags;
     const name = flags.device;
     // Fail on a bad flag once, not once per screenshot.
     parseBackground(flags.background);
@@ -186,7 +212,51 @@ program
       if (flags[flag] !== undefined) throw new Error("Titles are for store images. Add --store, such as --store all.");
     const jobs = await planJobs(input, out);
     const outcomes = await runJobs(jobs, { ...rest, ...(landscape && { landscape: true }) });
-    reportFrames(outcomes, name !== undefined, started);
+    reportFrames(outcomes, name !== undefined, started, json);
+  });
+
+program
+  .command("detect")
+  .description("say which device a screenshot (or folder of them) matches, without framing it")
+  .argument("<input>", "PNG, JPEG or WebP image, or a folder of them")
+  .option("-d, --device <id>", "check it fits this device instead of auto-detecting")
+  .option("--json", "print as JSON")
+  .action(async (input: string, flags: { device?: string; json?: boolean }) => {
+    const jobs = await planJobs(input);
+    const rows = await Promise.all(
+      jobs.map(async ({ input: file }) => {
+        try {
+          const shot = await imageSize(file);
+          const detection = flags.device ? fitDevice(flags.device, shot.width, shot.height) : detectDevice(shot.width, shot.height);
+          return {
+            input: file,
+            shot,
+            device: detection.device.id,
+            displayName: detection.device.displayName,
+            match: detection.match,
+            landscape: detection.landscape,
+            candidates: detection.candidates.map((d) => d.id),
+          };
+        } catch (e) {
+          return { input: file, error: e instanceof Error ? e.message : String(e) };
+        }
+      }),
+    );
+    if (flags.json) {
+      console.log(JSON.stringify(rows, null, 2));
+    } else {
+      for (const row of rows) {
+        const prefix = jobs.length > 1 ? `${row.input}: ` : "";
+        if ("error" in row) console.error(`${prefix}${row.error}`);
+        else {
+          const size = `${row.shot.width} x ${row.shot.height}`;
+          const also = row.candidates.length > 1 ? ` Also fits ${row.candidates.slice(1).join(", ")}.` : "";
+          const label = row.match === "generic" ? `matches no known device. Closest generic: ${row.device}.` : `matches ${row.displayName}.${also}`;
+          console.log(`${prefix}${size} ${label}`);
+        }
+      }
+    }
+    if (rows.some((r) => "error" in r)) process.exitCode = 1;
   });
 
 program

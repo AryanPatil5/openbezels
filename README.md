@@ -4,7 +4,7 @@ License-clean, code-drawn device frames for iPhone, iPad, Mac, Android, browsers
 
 **[Try it in your browser](https://aryanpatil5.github.io/openbezels/).** Nothing is uploaded.
 
-![Dropping a screenshot, cycling devices and exporting store sizes](https://raw.githubusercontent.com/AryanPatil5/openbezels/main/docs/demo.gif)
+![Dropping a screenshot into the site and switching between iPhone, iPad, Pixel, MacBook and browser frames](https://raw.githubusercontent.com/AryanPatil5/openbezels/main/docs/demo.gif)
 
 <!-- To record it again: npx tsx scripts/record-demo.ts -->
 
@@ -34,6 +34,15 @@ npx openbezels frame site.png --device generic-browser --url example.com
 # What's available
 npx openbezels list
 npx openbezels stores
+
+# Which device a screenshot (or a whole folder) matches, without framing it
+npx openbezels detect ./screenshots
+
+# Pin the match in CI: fails if the screenshot doesn't fit
+npx openbezels detect shot.png --device iphone-17-pro
+
+# Machine-readable output, for scripting
+npx openbezels frame ./screenshots --out ./framed --json
 ```
 
 | Option | |
