@@ -1,6 +1,6 @@
 {
   "name": "openbezels",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "License-clean, code-drawn device frames for iPhone, iPad, Mac, Android, browsers and windows, with upload-ready App Store and Play Store sizes. SVG, React and a one-line CLI.",
   "license": "MIT",
   "author": "Aryan Patil",
